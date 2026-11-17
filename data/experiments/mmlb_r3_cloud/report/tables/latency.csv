@@ -1,0 +1,18 @@
+System,Embed s,Rerank s,Retrieval s,Generation s
+StructRAG,0.11,1.48,1.67,6.7
+B0_bm25,–,0.00,0.01,8.2
+B2_dense_rerank,–,1.39,1.51,7.0
+B3_hybrid,–,1.85,1.96,7.0
+A_no_adaptive,0.10,1.47,1.64,7.2
+StructRAG_marginal,0.25,1.50,1.83,7.0
+StructRAG_review3,0.19,1.10,1.36,6.7
+R3_no_relevance,0.09,1.46,1.61,–
+R3_no_structural,0.09,1.54,1.70,–
+R3_no_coherence,0.11,1.63,1.80,–
+R3_no_modality,0.10,1.58,1.75,–
+R3_no_utility,0.10,1.63,1.80,–
+R3_no_complementarity,0.10,1.61,1.79,–
+R3_no_redundancy,0.11,1.68,1.85,–
+R3_no_cost,0.09,1.60,1.76,–
+R3_no_adaptive_stop,0.09,1.58,1.73,–
+R3_plus_sufficiency_stop,0.09,1.54,1.69,–

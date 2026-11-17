@@ -1,0 +1,18 @@
+System,Embed s,Rerank s,Retrieval s,Generation s
+B1_naive,–,0.00,1.61,–
+B2_dense_rerank,–,1.06,1.10,–
+B3_hybrid,–,0.96,1.01,–
+B4_structured_topk,0.05,0.87,0.96,–
+StructRAG,0.04,0.95,1.02,–
+A_no_bm25,0.04,0.91,0.97,–
+A_no_modality,0.04,1.01,1.08,–
+A_no_structural_ref,0.04,0.97,1.04,–
+A_no_rrf,0.04,1.13,1.20,–
+A_no_rerank,0.04,0.00,0.07,–
+A_no_id_bonus,0.04,1.02,1.08,–
+A_no_promotion,0.04,1.01,1.08,–
+A_no_expansion,0.04,1.04,1.10,–
+A_no_adaptive,0.04,1.02,1.09,–
+A_no_table_rows,0.04,1.15,1.22,–
+A_no_context_text,0.08,1.20,11.43,–
+A_no_image_description,0.07,1.03,2.93,–

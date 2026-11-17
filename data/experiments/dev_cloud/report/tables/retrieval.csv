@@ -1,0 +1,4 @@
+System,Group,Recall@5,Precision@5,MRR@5,nDCG@5,Recall@10,Ctx recall,Ctx precision,Ctx tokens,Recall/1k tok
+cloud_p2,variant,0.845,0.275,0.833,0.807,0.893,0.793,0.500,1353,0.681
+cloud_p3,variant,0.845,0.275,0.833,0.807,0.893,0.793,0.500,1353,0.681
+cloud_p3plain,variant,0.845,0.275,0.833,0.807,0.893,0.793,0.500,1353,0.681

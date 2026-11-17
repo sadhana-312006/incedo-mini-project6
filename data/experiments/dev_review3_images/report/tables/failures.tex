@@ -1,0 +1,14 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+System & Answerable n & correct & generator error & answer not in context & selection miss & retrieval miss \\
+\midrule
+v2\_rules & 42 & 22 (52\%) & 4 (10\%) & 15 (36\%) & 1 (2\%) & 0 (0\%) \\
+r3\_t00\_nostop & 42 & 19 (45\%) & 4 (10\%) & 17 (40\%) & 2 (5\%) & 0 (0\%) \\
+\bottomrule
+\end{tabular}
+\caption{Where answerable questions fail, in pipeline order: retrieval miss (no gold page in top-10), selection miss (ranked but not sent), answer not in context, generator error (answer in context but wrong), correct (official score ≥ 0.5). Run dev\_review3\_images, n=57 questions.}
+\label{tab:failures}
+\end{table}

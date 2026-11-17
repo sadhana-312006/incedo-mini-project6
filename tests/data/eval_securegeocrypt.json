@@ -1,0 +1,18 @@
+[
+  {"id": "q01", "type": "semantic", "file": "securegeocrypt", "question": "How does the system protect against replay attacks?", "relevant_pages": [3, 6]},
+  {"id": "q02", "type": "exact_term", "file": "securegeocrypt", "question": "Which NIST curve is used for ECDH, P-256?", "relevant_pages": [2, 4, 5]},
+  {"id": "q03", "type": "table", "file": "securegeocrypt", "question": "What is the encryption time of RSA for a 256 KB file?", "relevant_pages": [7]},
+  {"id": "q04", "type": "table", "file": "securegeocrypt", "question": "List the software components of SecureGeoCrypt and the technology used for each.", "relevant_pages": [4]},
+  {"id": "q05", "type": "table", "file": "securegeocrypt", "question": "What happens when the user is outside the allowed radius?", "relevant_pages": [5, 6]},
+  {"id": "q06", "type": "image", "file": "securegeocrypt", "question": "Explain the system architecture shown in the diagram.", "relevant_pages": [4, 5]},
+  {"id": "q07", "type": "image", "file": "securegeocrypt", "question": "What does the HKDF key-derivation figure illustrate?", "relevant_pages": [2, 3]},
+  {"id": "q08", "type": "semantic", "file": "securegeocrypt", "question": "Which formula is used to compute distance for geo-fencing?", "relevant_pages": [3]},
+  {"id": "q09", "type": "exact_term", "file": "securegeocrypt", "question": "What value of R is used in the Haversine formula?", "relevant_pages": [3]},
+  {"id": "q10", "type": "table", "file": "securegeocrypt", "question": "Which test scenarios were evaluated and what were their results?", "relevant_pages": [7]},
+  {"id": "q11", "type": "cross_section", "file": "securegeocrypt", "question": "How are location and time combined with the ECDH shared secret to derive the encryption key?", "relevant_pages": [2, 3, 6]},
+  {"id": "q12", "type": "semantic", "file": "securegeocrypt", "question": "How can a user recover access after the time window expires?", "relevant_pages": [3, 4]},
+  {"id": "q13", "type": "table", "file": "securegeocrypt", "question": "What research gap was identified for Al-Ibrahim et al.?", "relevant_pages": [9]},
+  {"id": "q14", "type": "table", "file": "securegeocrypt", "question": "Compare traditional AES/RSA with SecureGeoCrypt in terms of data confidentiality.", "relevant_pages": [8]},
+  {"id": "q15", "type": "exact_term", "file": "securegeocrypt", "question": "Where are the frontend and backend hosted (Vercel, Render)?", "relevant_pages": [4]},
+  {"id": "q16", "type": "image", "file": "securegeocrypt", "question": "What does the flowchart of SecureGeoCrypt depict?", "relevant_pages": [6]}
+]

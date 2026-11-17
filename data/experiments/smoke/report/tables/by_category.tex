@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+Category & n & B1\_naive R@5 & B2\_dense\_rerank R@5 & B3\_hybrid R@5 & B4\_structured\_topk R@5 & StructRAG R@5 \\
+\midrule
+Chart & 3 & 0.667 & 0.667 & 0.750 & 0.750 & 0.750 \\
+Figure & 2 & 0.000 & 0.000 & 0.000 & 0.500 & 0.500 \\
+Layout & 2 & 0.200 & 0.000 & 0.000 & 0.300 & 0.400 \\
+Pure-text & 5 & 0.600 & 0.600 & 0.600 & 0.600 & 0.600 \\
+Table & 4 & 0.875 & 0.875 & 0.875 & 0.875 & 0.875 \\
+Unanswerable & 4 & – & – & – & – & – \\
+\bottomrule
+\end{tabular}
+\caption{Recall@5 by evidence modality of the question. Run smoke, n=20 questions.}
+\label{tab:by_category}
+\end{table}

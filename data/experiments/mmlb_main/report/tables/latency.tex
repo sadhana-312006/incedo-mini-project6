@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrr}
+\toprule
+System & Embed s & Rerank s & Retrieval s & Generation s \\
+\midrule
+B1\_naive & – & 0.00 & 3.28 & – \\
+B2\_dense\_rerank & – & 1.51 & 1.64 & – \\
+B3\_hybrid & – & 2.02 & 2.14 & – \\
+B4\_structured\_topk & 0.05 & 1.15 & 1.23 & – \\
+StructRAG & 0.05 & 1.19 & 1.27 & – \\
+A\_no\_bm25 & 0.07 & 1.32 & 1.42 & – \\
+A\_no\_modality & 0.08 & 1.66 & 1.78 & – \\
+A\_no\_structural\_ref & 0.12 & 2.20 & 2.36 & – \\
+A\_no\_rrf & 0.12 & 2.30 & 2.47 & – \\
+A\_no\_rerank & 0.11 & 0.00 & 0.16 & – \\
+A\_no\_id\_bonus & 0.12 & 2.21 & 2.38 & – \\
+A\_no\_promotion & 0.12 & 2.19 & 2.35 & – \\
+A\_no\_expansion & 0.12 & 2.19 & 2.36 & – \\
+A\_no\_adaptive & 0.12 & 2.21 & 2.38 & – \\
+A\_no\_table\_rows & 0.14 & 2.34 & 2.53 & – \\
+A\_no\_context\_text & 0.12 & 2.24 & 7.34 & – \\
+A\_no\_image\_description & 0.11 & 2.15 & 3.23 & – \\
+\bottomrule
+\end{tabular}
+\caption{Mean latency per question on CPU. Run mmlb\_main, n=109 questions.}
+\label{tab:latency}
+\end{table}

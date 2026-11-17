@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+System & Group & Recall@5 & Precision@5 & MRR@5 & nDCG@5 & Recall@10 & Ctx recall & Ctx precision & Ctx tokens & Recall/1k tok \\
+\midrule
+v2\_rules & variant & 0.845 & 0.275 & 0.833 & 0.807 & 0.893 & 0.793 & 0.500 & 1353 & 0.681 \\
+m\_t00\_link & variant & 0.845 & 0.275 & 0.833 & 0.807 & 0.893 & 0.778 & 0.541 & 1306 & 0.680 \\
+m\_t00\_nolink & variant & 0.845 & 0.275 & 0.833 & 0.807 & 0.893 & 0.778 & 0.541 & 1306 & 0.680 \\
+m\_t01\_link & variant & 0.845 & 0.275 & 0.833 & 0.807 & 0.893 & 0.778 & 0.568 & 1232 & 0.789 \\
+m\_t01\_nolink & variant & 0.845 & 0.275 & 0.833 & 0.807 & 0.893 & 0.778 & 0.568 & 1232 & 0.789 \\
+m\_t02\_link & variant & 0.845 & 0.275 & 0.833 & 0.807 & 0.893 & 0.766 & 0.622 & 1120 & 0.945 \\
+m\_t02\_nolink & variant & 0.845 & 0.275 & 0.833 & 0.807 & 0.893 & 0.766 & 0.622 & 1120 & 0.945 \\
+m\_t03\_link & variant & 0.845 & 0.275 & 0.833 & 0.807 & 0.893 & 0.741 & 0.653 & 1043 & 1.090 \\
+m\_t03\_nolink & variant & 0.845 & 0.275 & 0.833 & 0.807 & 0.893 & 0.741 & 0.653 & 1043 & 1.090 \\
+m\_t04\_link & variant & 0.845 & 0.275 & 0.833 & 0.807 & 0.893 & 0.728 & 0.693 & 908 & 1.277 \\
+m\_t04\_nolink & variant & 0.845 & 0.275 & 0.833 & 0.807 & 0.893 & 0.728 & 0.693 & 908 & 1.277 \\
+\bottomrule
+\end{tabular}
+\caption{Retrieval quality (page-level, macro-averaged over answerable questions) and the evidence actually passed to the LLM. Run dev\_marginal, n=57 questions.}
+\label{tab:retrieval}
+\end{table}

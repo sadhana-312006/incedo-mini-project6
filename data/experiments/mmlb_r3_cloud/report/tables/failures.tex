@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+System & Answerable n & correct & generator error & answer not in context & selection miss & retrieval miss \\
+\midrule
+StructRAG & 83 & 37 (45\%) & 9 (11\%) & 27 (33\%) & 6 (7\%) & 4 (5\%) \\
+B3\_hybrid & 83 & 35 (42\%) & 10 (12\%) & 26 (31\%) & 5 (6\%) & 7 (8\%) \\
+B2\_dense\_rerank & 83 & 31 (37\%) & 9 (11\%) & 32 (39\%) & 4 (5\%) & 7 (8\%) \\
+StructRAG\_marginal & 83 & 34 (41\%) & 10 (12\%) & 30 (36\%) & 5 (6\%) & 4 (5\%) \\
+A\_no\_adaptive & 83 & 37 (45\%) & 10 (12\%) & 27 (33\%) & 5 (6\%) & 4 (5\%) \\
+B0\_bm25 & 83 & 31 (37\%) & 13 (16\%) & 28 (34\%) & 2 (2\%) & 9 (11\%) \\
+StructRAG\_review3 & 83 & 36 (43\%) & 8 (10\%) & 30 (36\%) & 5 (6\%) & 4 (5\%) \\
+\bottomrule
+\end{tabular}
+\caption{Where answerable questions fail, in pipeline order: retrieval miss (no gold page in top-10), selection miss (ranked but not sent), answer not in context, generator error (answer in context but wrong), correct (official score ≥ 0.5). Run mmlb\_r3\_cloud, n=109 questions.}
+\label{tab:failures}
+\end{table}

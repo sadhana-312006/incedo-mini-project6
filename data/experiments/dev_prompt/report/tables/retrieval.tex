@@ -1,0 +1,13 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+System & Group & Recall@5 & Precision@5 & MRR@5 & nDCG@5 & Recall@10 & Ctx recall & Ctx precision & Ctx tokens & Recall/1k tok \\
+\midrule
+v2\_prompt3 & variant & 0.845 & 0.275 & 0.833 & 0.807 & 0.893 & 0.793 & 0.500 & 1353 & 0.681 \\
+\bottomrule
+\end{tabular}
+\caption{Retrieval quality (page-level, macro-averaged over answerable questions) and the evidence actually passed to the LLM. Run dev\_prompt, n=57 questions.}
+\label{tab:retrieval}
+\end{table}

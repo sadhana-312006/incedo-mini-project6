@@ -1,0 +1,4 @@
+System,Accuracy,95% CI,F1,Refusal P,Refusal R,Citation precision,Faithfulness,Completeness,Citation corr.,Gen. s
+StructRAG,0.550,"[0.449, 0.642]",0.506,0.500,0.885,0.759,–,–,–,6.7
+B3_hybrid,0.527,"[0.436, 0.620]",0.492,0.442,0.885,0.725,–,–,–,7.0
+B2_dense_rerank,0.511,"[0.418, 0.610]",0.452,0.446,0.962,0.717,–,–,–,7.0

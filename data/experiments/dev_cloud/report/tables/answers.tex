@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+System & Accuracy & 95\% CI & F1 & Refusal P & Refusal R & Citation precision & Faithfulness & Completeness & Citation corr. & Gen. s \\
+\midrule
+cloud\_p2 & 0.474 & [0.333, 0.596] & 0.371 & 0.483 & 0.933 & 0.780 & – & – & – & 6.7 \\
+cloud\_p3 & 0.509 & [0.368, 0.632] & 0.436 & 0.571 & 0.800 & 0.799 & – & – & – & 6.9 \\
+cloud\_p3plain & 0.509 & [0.368, 0.632] & 0.421 & 0.565 & 0.867 & 0.764 & – & – & – & 6.7 \\
+\bottomrule
+\end{tabular}
+\caption{Answer quality: MMLongBench-Doc accuracy/F1 (official scoring rules), refusal behaviour, citation precision and LLM-judge scores (0-5). Run dev\_cloud, n=57 questions.}
+\label{tab:answers}
+\end{table}

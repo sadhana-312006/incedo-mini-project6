@@ -1,0 +1,122 @@
+{
+  "documents": {
+    "PP_2019.01.17_Trump-economy_FINAL2.pdf": {
+      "status": "ingested",
+      "filename": "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+      "document_id": "doc_35450aabe044f8af",
+      "error": null,
+      "page_count": 28,
+      "element_counts": {
+        "TextItem": 169,
+        "SectionHeaderItem": 37,
+        "PictureItem": 26,
+        "ListItem": 1,
+        "CaptionItem": 2,
+        "TableItem": 2,
+        "TableRowItem": 6
+      },
+      "relationship_count": 4383,
+      "total_vectors": 3683,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": false,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 337.45,
+        "elements": 243,
+        "embedding_seconds": 36.94,
+        "faiss_seconds": 1.13,
+        "total_seconds": 375.81
+      },
+      "wall_seconds": 375.8,
+      "seconds_per_page": 13.42
+    },
+    "a5879805d70c854ea4361e43a84e3bb2.pdf": {
+      "status": "ingested",
+      "filename": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+      "document_id": "doc_b49aac986f8b13cd",
+      "error": null,
+      "page_count": 15,
+      "element_counts": {
+        "SectionHeaderItem": 15,
+        "TextItem": 41,
+        "ListItem": 36,
+        "PictureItem": 15
+      },
+      "relationship_count": 2081,
+      "total_vectors": 3790,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": false,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 121.36,
+        "elements": 107,
+        "embedding_seconds": 19.02,
+        "faiss_seconds": 0.32,
+        "total_seconds": 140.75
+      },
+      "wall_seconds": 140.8,
+      "seconds_per_page": 9.39
+    },
+    "f86d073b0d735ac873a65d906ba82758.pdf": {
+      "status": "ingested",
+      "filename": "f86d073b0d735ac873a65d906ba82758.pdf",
+      "document_id": "doc_712e7090d0c3e100",
+      "error": null,
+      "page_count": 20,
+      "element_counts": {
+        "SectionHeaderItem": 79,
+        "TextItem": 175,
+        "ListItem": 13,
+        "PictureItem": 29,
+        "TableItem": 26,
+        "TableRowItem": 173,
+        "CaptionItem": 5
+      },
+      "relationship_count": 6832,
+      "total_vectors": 4290,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": false,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 282.84,
+        "elements": 500,
+        "embedding_seconds": 72.2,
+        "faiss_seconds": 0.99,
+        "total_seconds": 356.16
+      },
+      "wall_seconds": 356.2,
+      "seconds_per_page": 17.81
+    }
+  },
+  "totals": {
+    "documents": 3,
+    "ingested": 3,
+    "pages": 63,
+    "seconds": 872.8,
+    "seconds_per_page": 13.85
+  }
+}

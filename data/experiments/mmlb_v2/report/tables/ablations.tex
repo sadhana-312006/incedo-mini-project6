@@ -1,0 +1,31 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+System & Removed component & $\Delta$Recall@5 & $\Delta$nDCG@5 & $\Delta$Ctx recall & $\Delta$Ctx tokens & p (Recall@5) \\
+\midrule
+A\_no\_gate & v1 per-element score floor instead of the query-level gate (F3) & 0.000 & 0.000 & -0.081 & -355 & 1.000 \\
+A\_no\_regions & Without structural relevance: element ranking only (S2) & 0.000 & -0.005 & 0.002 & -7 & 1.000 \\
+A\_no\_spatial & Regions on dense pages by section instead of bounding-box layout (S1) & -0.019 & -0.012 & -0.003 & -82 & 0.253 \\
+A\_no\_layout & Without layout-aware questions: no page channel / bonus (S3) & -0.016 & -0.029 & -0.060 & -69 & 0.240 \\
+A\_no\_blocks & Structural context as separate expansion items instead of blocks (F4) & -0.086 & -0.059 & -0.038 & -438 & 0.000 \\
+A\_no\_structure\_context & No structural context at all: no blocks, no expansion & -0.086 & -0.059 & -0.028 & -459 & 0.000 \\
+A\_plus\_window\_rerank & Adds context-window reranker input (F1; rejected on dev) & -0.033 & -0.029 & -0.085 & -129 & 0.219 \\
+A\_plus\_bge\_reranker & bge-reranker-base instead of ms-marco-MiniLM (F2; rejected on dev) & -0.020 & -0.014 & -0.011 & 92 & 0.534 \\
+A\_no\_bm25 & Without BM25 lexical channel & -0.012 & -0.006 & -0.003 & -3 & 0.682 \\
+A\_no\_modality & Without table and image candidate channels & 0.000 & -0.001 & 0.000 & -15 & 1.000 \\
+A\_no\_structural\_ref & Without structural reference channel (Table N / Fig. N lookup) & 0.000 & 0.000 & 0.000 & 0 & 1.000 \\
+A\_no\_rrf & Round-robin interleaving instead of reciprocal rank fusion & 0.000 & -0.007 & 0.012 & 12 & 1.000 \\
+A\_no\_rerank & Without cross-encoder reranking (fused order) & -0.085 & -0.122 & -0.114 & 67 & 0.020 \\
+A\_no\_id\_bonus & Without exact-identifier rerank bonus & -0.006 & -0.009 & 0.000 & 1 & 1.000 \\
+A\_no\_promotion & Without row/caption promotion to parent table/figure & -0.048 & -0.028 & -0.030 & -210 & 0.013 \\
+A\_no\_adaptive & Plain top-k instead of gate/margin/redundancy/budget selection & 0.000 & 0.000 & 0.006 & 259 & 1.000 \\
+A\_no\_table\_rows & Without table-row elements & -0.003 & -0.005 & 0.006 & -13 & 1.000 \\
+A\_no\_context\_text & Elements embedded and BM25-indexed as raw content (no section path / caption / context prefix) & -0.015 & 0.005 & 0.022 & -12 & 0.598 \\
+A\_no\_image\_description & Figures indexed without the vision-model description (caption + OCR + context only) & 0.000 & -0.007 & -0.012 & -2 & 1.000 \\
+\bottomrule
+\end{tabular}
+\caption{Ablations: change relative to full StructRAG (negative = the removed component helps). p: paired permutation test on Recall@5. Run mmlb\_v2, n=109 questions.}
+\label{tab:ablations}
+\end{table}

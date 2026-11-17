@@ -1,0 +1,14 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+System & Answerable n & correct & generator error & answer not in context & selection miss & retrieval miss \\
+\midrule
+StructRAG & 83 & 39 (47\%) & 9 (11\%) & 25 (30\%) & 6 (7\%) & 4 (5\%) \\
+StructRAG\_review3 & 83 & 39 (47\%) & 7 (8\%) & 28 (34\%) & 5 (6\%) & 4 (5\%) \\
+\bottomrule
+\end{tabular}
+\caption{Where answerable questions fail, in pipeline order: retrieval miss (no gold page in top-10), selection miss (ranked but not sent), answer not in context, generator error (answer in context but wrong), correct (official score ≥ 0.5). Run mmlb\_r3\_cloud\_images, n=109 questions.}
+\label{tab:failures}
+\end{table}

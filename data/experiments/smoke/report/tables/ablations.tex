@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+System & Removed component & $\Delta$Recall@5 & $\Delta$nDCG@5 & $\Delta$Ctx recall & $\Delta$Ctx tokens & p (Recall@5) \\
+\midrule
+A\_no\_bm25 & Without BM25 lexical channel & 0.031 & 0.017 & 0.000 & -17 & 1.000 \\
+A\_no\_modality & Without table and image candidate channels & 0.000 & 0.000 & 0.000 & 0 & 1.000 \\
+A\_no\_structural\_ref & Without structural reference channel (Table N / Fig. N lookup) & 0.000 & 0.000 & 0.000 & 0 & 1.000 \\
+A\_no\_rrf & Round-robin interleaving instead of reciprocal rank fusion & 0.000 & 0.000 & 0.000 & -11 & 1.000 \\
+A\_no\_rerank & Without cross-encoder reranking (fused order) & -0.025 & 0.001 & 0.300 & 911 & 1.000 \\
+A\_no\_id\_bonus & Without exact-identifier rerank bonus & 0.000 & 0.000 & 0.000 & 0 & 1.000 \\
+A\_no\_promotion & Without row/caption promotion to parent table/figure & -0.075 & -0.060 & -0.094 & -273 & 0.490 \\
+A\_no\_expansion & Without structural expansion & 0.000 & 0.000 & -0.031 & -115 & 1.000 \\
+A\_no\_adaptive & Plain top-8 instead of adaptive evidence selection & 0.000 & 0.000 & 0.203 & 1018 & 1.000 \\
+A\_no\_table\_rows & Without table-row elements & 0.031 & 0.017 & 0.000 & -80 & 1.000 \\
+A\_no\_context\_text & Elements embedded and BM25-indexed as raw content (no section path / caption / context prefix) & 0.000 & 0.023 & 0.000 & 81 & 1.000 \\
+A\_no\_image\_description & Figures indexed without the vision-model description (caption + OCR + context only) & 0.000 & 0.000 & 0.000 & 0 & 1.000 \\
+\bottomrule
+\end{tabular}
+\caption{Ablations: change relative to full StructRAG (negative = the removed component helps). p: paired permutation test on Recall@5. Run smoke, n=20 questions.}
+\label{tab:ablations}
+\end{table}

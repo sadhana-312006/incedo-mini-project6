@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrr}
+\toprule
+System & Embed s & Rerank s & Retrieval s & Generation s \\
+\midrule
+StructRAG & 0.11 & 1.48 & 1.67 & 6.7 \\
+B3\_hybrid & – & 1.85 & 1.96 & 7.0 \\
+B2\_dense\_rerank & – & 1.39 & 1.51 & 7.0 \\
+\bottomrule
+\end{tabular}
+\caption{Mean latency per question on CPU. Run mmlb\_v2\_cloud, n=109 questions.}
+\label{tab:latency}
+\end{table}

@@ -1,0 +1,3 @@
+System,Accuracy,95% CI,F1,Refusal P,Refusal R,Citation precision,Faithfulness,Completeness,Citation corr.,Gen. s
+v2_rules,0.614,"[0.491, 0.737]",0.543,0.722,0.867,0.806,–,–,–,8.2
+r3_t00_nostop,0.544,"[0.404, 0.667]",0.521,0.462,0.800,0.743,–,–,–,7.1

@@ -1,0 +1,7 @@
+Category,n,B1_naive R@5,B2_dense_rerank R@5,B3_hybrid R@5,B4_structured_topk R@5,StructRAG R@5
+Chart,3,0.667,0.667,0.750,0.750,0.750
+Figure,2,0.000,0.000,0.000,0.500,0.500
+Layout,2,0.200,0.000,0.000,0.300,0.400
+Pure-text,5,0.600,0.600,0.600,0.600,0.600
+Table,4,0.875,0.875,0.875,0.875,0.875
+Unanswerable,4,–,–,–,–,–

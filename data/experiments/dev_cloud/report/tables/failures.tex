@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+System & Answerable n & correct & generator error & answer not in context & selection miss & retrieval miss \\
+\midrule
+cloud\_p2 & 42 & 13 (31\%) & 7 (17\%) & 21 (50\%) & 1 (2\%) & 0 (0\%) \\
+cloud\_p3 & 42 & 17 (40\%) & 4 (10\%) & 20 (48\%) & 1 (2\%) & 0 (0\%) \\
+cloud\_p3plain & 42 & 16 (38\%) & 5 (12\%) & 20 (48\%) & 1 (2\%) & 0 (0\%) \\
+\bottomrule
+\end{tabular}
+\caption{Where answerable questions fail, in pipeline order: retrieval miss (no gold page in top-10), selection miss (ranked but not sent), answer not in context, generator error (answer in context but wrong), correct (official score ≥ 0.5). Run dev\_cloud, n=57 questions.}
+\label{tab:failures}
+\end{table}

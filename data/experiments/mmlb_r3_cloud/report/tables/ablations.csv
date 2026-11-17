@@ -1,0 +1,12 @@
+System,Removed component,ΔRecall@5,ΔnDCG@5,ΔCtx recall,ΔCtx tokens,p (Recall@5)
+A_no_adaptive,Plain top-k instead of gate/margin/redundancy/budget selection,0.000,0.000,0.006,259,1.000
+R3_no_relevance,Review 3 selector without the element relevance term,0.000,0.000,-0.057,-688,1.000
+R3_no_structural,Review 3 selector without the structural (region) relevance term,0.000,0.000,-0.041,-616,1.000
+R3_no_coherence,Review 3 selector without the coherence term,0.000,0.000,-0.024,-481,1.000
+R3_no_modality,Review 3 selector without the modality fit term,0.000,0.000,-0.018,-453,1.000
+R3_no_utility,Review 3 selector without the utility (expected answer type) term,0.000,0.000,-0.034,-553,1.000
+R3_no_complementarity,Review 3 selector without the complementarity term,0.000,0.000,-0.044,-492,1.000
+R3_no_redundancy,Review 3 selector without the redundancy (penalty and duplicate filter) term,0.000,0.000,0.001,-293,1.000
+R3_no_cost,Review 3 selector without the context cost term,0.000,0.000,0.018,-22,1.000
+R3_no_adaptive_stop,Review 3 selector without adaptive stopping (fills up to 5 units),0.000,0.000,0.019,-109,1.000
+R3_plus_sufficiency_stop,Review 3 selector with the sufficiency stop on (rejected on dev),0.000,0.000,-0.030,-467,1.000

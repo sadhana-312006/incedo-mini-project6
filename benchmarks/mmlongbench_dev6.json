@@ -1,0 +1,1382 @@
+{
+  "benchmark": "MMLongBench-Doc (development split, disjoint from test subset)",
+  "source": "https://huggingface.co/datasets/yubo2333/MMLongBench-Doc",
+  "protocol": {
+    "parts": [
+      {
+        "docs": 3,
+        "per_doc": 0,
+        "max_pages": 30,
+        "min_questions": 6,
+        "seed": 11,
+        "excluded_documents": [
+          "05-03-18-political-release.pdf",
+          "8dfc21ec151fb9d3578fc32d5c4e5df9.pdf",
+          "8e7c4cb542ad160f80fb3d795ada35d8.pdf",
+          "PG_2020.05.21_International-Cooperation-COVID_FINAL.pdf",
+          "afe620b9beac86c1027b96d31d396407.pdf",
+          "c31e6580d0175ab3f9d99d1ff0bfa000.pdf",
+          "e79deb02a0c0e87511080836c5d4347b.pdf",
+          "ecommerceopportunityindia-141124010546-conversion-gate01_95.pdf",
+          "f8d3a162ab9507e021d83dd109118b60.pdf",
+          "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf",
+          "measuringsuccessonfacebooktwitterlinkedin-160317142140_95.pdf"
+        ]
+      },
+      {
+        "docs": 3,
+        "per_doc": 0,
+        "max_pages": 30,
+        "min_questions": 6,
+        "seed": 23,
+        "excluded_documents": [
+          "05-03-18-political-release.pdf",
+          "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+          "8dfc21ec151fb9d3578fc32d5c4e5df9.pdf",
+          "8e7c4cb542ad160f80fb3d795ada35d8.pdf",
+          "PG_2020.05.21_International-Cooperation-COVID_FINAL.pdf",
+          "PIP_Seniors-and-Tech-Use_040314.pdf",
+          "PI_2018.11.19_algorithms_FINAL.pdf",
+          "afe620b9beac86c1027b96d31d396407.pdf",
+          "c31e6580d0175ab3f9d99d1ff0bfa000.pdf",
+          "e79deb02a0c0e87511080836c5d4347b.pdf",
+          "ecommerceopportunityindia-141124010546-conversion-gate01_95.pdf",
+          "f8d3a162ab9507e021d83dd109118b60.pdf",
+          "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf",
+          "measuringsuccessonfacebooktwitterlinkedin-160317142140_95.pdf"
+        ]
+      }
+    ]
+  },
+  "documents": [
+    {
+      "doc_id": "PIP_Seniors-and-Tech-Use_040314.pdf",
+      "pages": 27,
+      "file": "benchmarks/mmlongbench/documents/PIP_Seniors-and-Tech-Use_040314.pdf",
+      "doc_type": "Research report / Introduction"
+    },
+    {
+      "doc_id": "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+      "pages": 16,
+      "file": "benchmarks/mmlongbench/documents/3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+      "doc_type": "Administration/Industry file"
+    },
+    {
+      "doc_id": "PI_2018.11.19_algorithms_FINAL.pdf",
+      "pages": 30,
+      "file": "benchmarks/mmlongbench/documents/PI_2018.11.19_algorithms_FINAL.pdf",
+      "doc_type": "Research report / Introduction"
+    },
+    {
+      "doc_id": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+      "pages": 15,
+      "file": "benchmarks/mmlongbench/documents/a5879805d70c854ea4361e43a84e3bb2.pdf",
+      "doc_type": "Administration/Industry file"
+    },
+    {
+      "doc_id": "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+      "pages": 28,
+      "file": "benchmarks/mmlongbench/documents/PP_2019.01.17_Trump-economy_FINAL2.pdf",
+      "doc_type": "Research report / Introduction"
+    },
+    {
+      "doc_id": "f86d073b0d735ac873a65d906ba82758.pdf",
+      "pages": 20,
+      "file": "benchmarks/mmlongbench/documents/f86d073b0d735ac873a65d906ba82758.pdf",
+      "doc_type": "Financial report"
+    }
+  ],
+  "stats": {
+    "documents": 6,
+    "questions": 57,
+    "answerable": 42,
+    "pages_total": 136
+  },
+  "questions": [
+    {
+      "id": "deva_0000",
+      "question": "How many people who do not go online or only use SNS in the Older Adults and Technology by Princeton Survey Research Associates International from July 18 to September 30, 2013?",
+      "answer": "4087",
+      "answer_format": "Int",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PIP_Seniors-and-Tech-Use_040314.pdf"
+      ],
+      "doc_id": "PIP_Seniors-and-Tech-Use_040314.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PIP_Seniors-and-Tech-Use_040314.pdf",
+          6
+        ]
+      ],
+      "evidence_sources": [
+        "Pure-text (Plain-text)",
+        "Chart"
+      ],
+      "category": "Chart",
+      "cross_page": false
+    },
+    {
+      "id": "deva_0001",
+      "question": "Among the Higher-income seniors, what are the percentage of them go online, has smartphone phone, and own a tablet computer? Please write the answer in the list format and in descend order,e.g., [\"9%\",\"8%\"] in the Pew Research Center\u2019s Internet Project July 18-September 30, 2013 tracking survey?",
+      "answer": "['90%', '42%', '39%']",
+      "answer_format": "List",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PIP_Seniors-and-Tech-Use_040314.pdf"
+      ],
+      "doc_id": "PIP_Seniors-and-Tech-Use_040314.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PIP_Seniors-and-Tech-Use_040314.pdf",
+          8
+        ],
+        [
+          "PIP_Seniors-and-Tech-Use_040314.pdf",
+          9
+        ],
+        [
+          "PIP_Seniors-and-Tech-Use_040314.pdf",
+          10
+        ]
+      ],
+      "evidence_sources": [
+        "Table",
+        "Pure-text (Plain-text)"
+      ],
+      "category": "Table",
+      "cross_page": true
+    },
+    {
+      "id": "deva_0002",
+      "question": "Among the Higher-income seniors, what are the percentage of them go online, has smartphone phone, and own a tablet computer? Please write the answer in the list format and in descend order,e.g., [\"9%\",\"8%\"] in the Pew Research Center\u2019s Internet Project July 18-September 30, 2022 tracking survey?",
+      "answer": "Not answerable",
+      "answer_format": "None",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PIP_Seniors-and-Tech-Use_040314.pdf"
+      ],
+      "doc_id": "PIP_Seniors-and-Tech-Use_040314.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [],
+      "evidence_sources": [],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "deva_0003",
+      "question": "What is the gap of 65+ people with College graduate contain a cell phone and a tablet computer in the Pew Research Center\u2019s Internet Project July 18-September 30, 2013 tracking survey. ? ",
+      "answer": "301",
+      "answer_format": "Int",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PIP_Seniors-and-Tech-Use_040314.pdf"
+      ],
+      "doc_id": "PIP_Seniors-and-Tech-Use_040314.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PIP_Seniors-and-Tech-Use_040314.pdf",
+          18
+        ],
+        [
+          "PIP_Seniors-and-Tech-Use_040314.pdf",
+          20
+        ]
+      ],
+      "evidence_sources": [
+        "Table"
+      ],
+      "category": "Table",
+      "cross_page": true
+    },
+    {
+      "id": "deva_0004",
+      "question": "How many 65+ age group people go online 3-5 times per week or Every day in the Pew Research Center\u2019s Internet Project July 18-September 30, 2020 tracking survey?",
+      "answer": "Not answerable",
+      "answer_format": "None",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PIP_Seniors-and-Tech-Use_040314.pdf"
+      ],
+      "doc_id": "PIP_Seniors-and-Tech-Use_040314.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [],
+      "evidence_sources": [],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "deva_0005",
+      "question": "How many 65+ age group people go online 3-5 times per week or Every day in the Pew Research Center\u2019s Internet Project July 18-September 30, 2013 tracking survey?",
+      "answer": "1251",
+      "answer_format": "Int",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PIP_Seniors-and-Tech-Use_040314.pdf"
+      ],
+      "doc_id": "PIP_Seniors-and-Tech-Use_040314.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PIP_Seniors-and-Tech-Use_040314.pdf",
+          4
+        ],
+        [
+          "PIP_Seniors-and-Tech-Use_040314.pdf",
+          16
+        ]
+      ],
+      "evidence_sources": [
+        "Pure-text (Plain-text)",
+        "Table",
+        "Chart"
+      ],
+      "category": "Table",
+      "cross_page": true
+    },
+    {
+      "id": "deva_0006",
+      "question": "What is the gap of infants with College graduate contain a cell phone and a tablet computer in the Pew Research Center\u2019s Internet Project July 18-September 30, 2013 tracking survey? ",
+      "answer": "Not answerable",
+      "answer_format": "None",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PIP_Seniors-and-Tech-Use_040314.pdf"
+      ],
+      "doc_id": "PIP_Seniors-and-Tech-Use_040314.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [],
+      "evidence_sources": [],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "deva_0007",
+      "question": "What is the percentage gap between male 65+ age group who use internet and  broadband at home in the Pew Research Center\u2019s Internet Project July 18-September 30, 2013 tracking survey? Please write the answer into float format.",
+      "answer": "12%",
+      "answer_format": "Float",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PIP_Seniors-and-Tech-Use_040314.pdf"
+      ],
+      "doc_id": "PIP_Seniors-and-Tech-Use_040314.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PIP_Seniors-and-Tech-Use_040314.pdf",
+          7
+        ],
+        [
+          "PIP_Seniors-and-Tech-Use_040314.pdf",
+          8
+        ]
+      ],
+      "evidence_sources": [
+        "Pure-text (Plain-text)",
+        "Table",
+        "Chart"
+      ],
+      "category": "Table",
+      "cross_page": true
+    },
+    {
+      "id": "deva_0008",
+      "question": "How many people who do not go online or only use SNS in the Older Adults and Technology by Princeton Survey Research Associates International from July 18 to September 30, 2022 ?",
+      "answer": "Not answerable",
+      "answer_format": "None",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PIP_Seniors-and-Tech-Use_040314.pdf"
+      ],
+      "doc_id": "PIP_Seniors-and-Tech-Use_040314.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [],
+      "evidence_sources": [],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "deva_0009",
+      "question": "What is the gap between male 65+ age group who use internet and  broadband at home in the Pew Research Center\u2019s Internet Project July 18-September 30, 2013 tracking survey? Please write the answer into float format. ",
+      "answer": "73.0",
+      "answer_format": "Float",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PIP_Seniors-and-Tech-Use_040314.pdf"
+      ],
+      "doc_id": "PIP_Seniors-and-Tech-Use_040314.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PIP_Seniors-and-Tech-Use_040314.pdf",
+          16
+        ],
+        [
+          "PIP_Seniors-and-Tech-Use_040314.pdf",
+          17
+        ]
+      ],
+      "evidence_sources": [
+        "Table",
+        "Pure-text (Plain-text)"
+      ],
+      "category": "Table",
+      "cross_page": true
+    },
+    {
+      "id": "deva_0010",
+      "question": "What is the percentage of people who do not go online?",
+      "answer": "41",
+      "answer_format": "Int",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PIP_Seniors-and-Tech-Use_040314.pdf"
+      ],
+      "doc_id": "PIP_Seniors-and-Tech-Use_040314.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PIP_Seniors-and-Tech-Use_040314.pdf",
+          5
+        ]
+      ],
+      "evidence_sources": [],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "deva_0011",
+      "question": "What is the gap between the percentage of 65+ age group who go online in 2000 and the percentage of 80+ age group still go online on 2022? ",
+      "answer": "Not answerable",
+      "answer_format": "None",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PIP_Seniors-and-Tech-Use_040314.pdf"
+      ],
+      "doc_id": "PIP_Seniors-and-Tech-Use_040314.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [],
+      "evidence_sources": [],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "deva_0012",
+      "question": "Which officer verify and signed the complaint?",
+      "answer": "Special Agent Marc Silski",
+      "answer_format": "Str",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/3276a5b991c49cf5f9a4af0f7d6fce67.pdf"
+      ],
+      "doc_id": "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [
+        [
+          "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+          16
+        ]
+      ],
+      "evidence_sources": [
+        "Pure-text (Plain-text)",
+        "Figure"
+      ],
+      "category": "Figure",
+      "cross_page": false
+    },
+    {
+      "id": "deva_0013",
+      "question": "Which pages have information blacked out? List the page numbers in a list like [2, 3, 5].",
+      "answer": "['13', '14']",
+      "answer_format": "List",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/3276a5b991c49cf5f9a4af0f7d6fce67.pdf"
+      ],
+      "doc_id": "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [
+        [
+          "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+          13
+        ],
+        [
+          "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+          14
+        ]
+      ],
+      "evidence_sources": [
+        "Pure-text (Plain-text)",
+        "Generalized-text (Layout)"
+      ],
+      "category": "Layout",
+      "cross_page": true
+    },
+    {
+      "id": "deva_0014",
+      "question": "What are the amounts on checks issued to the Mont Blanc company? Enumerate each amount within a list.",
+      "answer": "['$35,000', '$40,684']",
+      "answer_format": "List",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/3276a5b991c49cf5f9a4af0f7d6fce67.pdf"
+      ],
+      "doc_id": "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [
+        [
+          "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+          11
+        ]
+      ],
+      "evidence_sources": [
+        "Pure-text (Plain-text)"
+      ],
+      "category": "Pure-text",
+      "cross_page": false
+    },
+    {
+      "id": "deva_0015",
+      "question": "According to the complaint, who was interviewed by Traveler's Insurance Companay agents on Oct. 24, 2016?",
+      "answer": "Not answerable",
+      "answer_format": "None",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/3276a5b991c49cf5f9a4af0f7d6fce67.pdf"
+      ],
+      "doc_id": "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [
+        [
+          "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+          10
+        ]
+      ],
+      "evidence_sources": [
+        "Pure-text (Plain-text)"
+      ],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "deva_0016",
+      "question": "What is the sum of numbers that are written manually on the page 15 and page 16? Write the answer in the float format.",
+      "answer": "19",
+      "answer_format": "Int",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/3276a5b991c49cf5f9a4af0f7d6fce67.pdf"
+      ],
+      "doc_id": "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [
+        [
+          "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+          15
+        ],
+        [
+          "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+          16
+        ]
+      ],
+      "evidence_sources": [
+        "Generalized-text (Layout)",
+        "Figure"
+      ],
+      "category": "Figure",
+      "cross_page": true
+    },
+    {
+      "id": "deva_0017",
+      "question": "what is the CA, Bar no of the report?",
+      "answer": "239516",
+      "answer_format": "Str",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/3276a5b991c49cf5f9a4af0f7d6fce67.pdf"
+      ],
+      "doc_id": "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [
+        [
+          "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+          15
+        ]
+      ],
+      "evidence_sources": [
+        "Pure-text (Plain-text)"
+      ],
+      "category": "Pure-text",
+      "cross_page": false
+    },
+    {
+      "id": "deva_0018",
+      "question": "What are the colors of this document? List all the colors in the list format and by alphabetical, for example [\"black\", \"white\"]",
+      "answer": "['black', 'blue', 'white']",
+      "answer_format": "List",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/3276a5b991c49cf5f9a4af0f7d6fce67.pdf"
+      ],
+      "doc_id": "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [],
+      "evidence_sources": [
+        "Generalized-text (Layout)",
+        "Figure"
+      ],
+      "category": "Figure",
+      "cross_page": false
+    },
+    {
+      "id": "deva_0019",
+      "question": "How many signatures are appeared on the page 15 and page 16? Write the answer in the float format.",
+      "answer": "2",
+      "answer_format": "Int",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/3276a5b991c49cf5f9a4af0f7d6fce67.pdf"
+      ],
+      "doc_id": "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [
+        [
+          "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+          15
+        ],
+        [
+          "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+          16
+        ]
+      ],
+      "evidence_sources": [
+        "Generalized-text (Layout)",
+        "Figure"
+      ],
+      "category": "Figure",
+      "cross_page": true
+    },
+    {
+      "id": "deva_0020",
+      "question": "Among all the emotions that social media makes users feel, what was the 4th most popular emotion?",
+      "answer": "Inspired",
+      "answer_format": "Str",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PI_2018.11.19_algorithms_FINAL.pdf"
+      ],
+      "doc_id": "PI_2018.11.19_algorithms_FINAL.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PI_2018.11.19_algorithms_FINAL.pdf",
+          22
+        ]
+      ],
+      "evidence_sources": [
+        "Chart"
+      ],
+      "category": "Chart",
+      "cross_page": false
+    },
+    {
+      "id": "deva_0021",
+      "question": "How many tables are shown in Pages 200-205 of the document?",
+      "answer": "Not answerable",
+      "answer_format": "None",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PI_2018.11.19_algorithms_FINAL.pdf"
+      ],
+      "doc_id": "PI_2018.11.19_algorithms_FINAL.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [],
+      "evidence_sources": [],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "deva_0022",
+      "question": "According to the survey, how many US adults think it's acceptable for the criminal justice system to use automated criminal risk scores?",
+      "answer": "1929",
+      "answer_format": "Int",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PI_2018.11.19_algorithms_FINAL.pdf"
+      ],
+      "doc_id": "PI_2018.11.19_algorithms_FINAL.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PI_2018.11.19_algorithms_FINAL.pdf",
+          15
+        ],
+        [
+          "PI_2018.11.19_algorithms_FINAL.pdf",
+          29
+        ]
+      ],
+      "evidence_sources": [
+        "Chart",
+        "Pure-text (Plain-text)"
+      ],
+      "category": "Chart",
+      "cross_page": true
+    },
+    {
+      "id": "deva_0023",
+      "question": "Among all the emotions that social media makes users feel, what was the 23rd most popular emotion?",
+      "answer": "Not answerable",
+      "answer_format": "None",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PI_2018.11.19_algorithms_FINAL.pdf"
+      ],
+      "doc_id": "PI_2018.11.19_algorithms_FINAL.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [],
+      "evidence_sources": [],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "deva_0024",
+      "question": "How many U.S. adults express their opinions on if social media provides an accurate picture of how society feels about important issues? ",
+      "answer": "4548",
+      "answer_format": "Int",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PI_2018.11.19_algorithms_FINAL.pdf"
+      ],
+      "doc_id": "PI_2018.11.19_algorithms_FINAL.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PI_2018.11.19_algorithms_FINAL.pdf",
+          21
+        ],
+        [
+          "PI_2018.11.19_algorithms_FINAL.pdf",
+          29
+        ]
+      ],
+      "evidence_sources": [
+        "Chart",
+        "Pure-text (Plain-text)"
+      ],
+      "category": "Chart",
+      "cross_page": true
+    },
+    {
+      "id": "deva_0025",
+      "question": "Among the US adults who think it's acceptable for companies to use automatic peronsal finance scores, what proportion of these people thinks because it would be effective? ",
+      "answer": "31%",
+      "answer_format": "Float",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PI_2018.11.19_algorithms_FINAL.pdf"
+      ],
+      "doc_id": "PI_2018.11.19_algorithms_FINAL.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PI_2018.11.19_algorithms_FINAL.pdf",
+          13
+        ]
+      ],
+      "evidence_sources": [
+        "Chart"
+      ],
+      "category": "Chart",
+      "cross_page": false
+    },
+    {
+      "id": "deva_0026",
+      "question": "How many charts are shown in the first 10 pages of the document? ",
+      "answer": "5",
+      "answer_format": "Int",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PI_2018.11.19_algorithms_FINAL.pdf"
+      ],
+      "doc_id": "PI_2018.11.19_algorithms_FINAL.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PI_2018.11.19_algorithms_FINAL.pdf",
+          3
+        ],
+        [
+          "PI_2018.11.19_algorithms_FINAL.pdf",
+          5
+        ],
+        [
+          "PI_2018.11.19_algorithms_FINAL.pdf",
+          6
+        ],
+        [
+          "PI_2018.11.19_algorithms_FINAL.pdf",
+          8
+        ],
+        [
+          "PI_2018.11.19_algorithms_FINAL.pdf",
+          9
+        ]
+      ],
+      "evidence_sources": [
+        "Chart"
+      ],
+      "category": "Chart",
+      "cross_page": true
+    },
+    {
+      "id": "deva_0027",
+      "question": "Among all interviewees in the survey, what percentage of people are 18-29 years old and think possible for computers to make decisions without human bias? ",
+      "answer": "20%",
+      "answer_format": "Float",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PI_2018.11.19_algorithms_FINAL.pdf"
+      ],
+      "doc_id": "PI_2018.11.19_algorithms_FINAL.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PI_2018.11.19_algorithms_FINAL.pdf",
+          9
+        ]
+      ],
+      "evidence_sources": [
+        "Chart"
+      ],
+      "category": "Chart",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0000",
+      "question": "How many 'INF' logos does this document have in all?",
+      "answer": "15",
+      "answer_format": "Int",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/a5879805d70c854ea4361e43a84e3bb2.pdf"
+      ],
+      "doc_id": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [],
+      "evidence_sources": [
+        "Generalized-text (Layout)",
+        "Figure"
+      ],
+      "category": "Figure",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0001",
+      "question": "How many times does Exhibit P-10 mentioned in the document? List all pages and formatted as a list, for example, [\"1\",\"2\"]",
+      "answer": "['1', '2', '3', '10']",
+      "answer_format": "List",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/a5879805d70c854ea4361e43a84e3bb2.pdf"
+      ],
+      "doc_id": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          1
+        ],
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          2
+        ],
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          3
+        ],
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          10
+        ]
+      ],
+      "evidence_sources": [
+        "Pure-text (Plain-text)"
+      ],
+      "category": "Pure-text",
+      "cross_page": true
+    },
+    {
+      "id": "devb_0002",
+      "question": "what is the texts of the underlined italic words in page 2?",
+      "answer": "Not answerable",
+      "answer_format": "None",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/a5879805d70c854ea4361e43a84e3bb2.pdf"
+      ],
+      "doc_id": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          2
+        ]
+      ],
+      "evidence_sources": [
+        "Pure-text (Plain-text)",
+        "Generalized-text (Layout)"
+      ],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0003",
+      "question": "What type of court is noted on the cover page?",
+      "answer": "SUPERIOR COURT",
+      "answer_format": "Str",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/a5879805d70c854ea4361e43a84e3bb2.pdf"
+      ],
+      "doc_id": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          1
+        ]
+      ],
+      "evidence_sources": [
+        "Pure-text (Plain-text)"
+      ],
+      "category": "Pure-text",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0004",
+      "question": "What is INF SERCRL LLP FAX No on page thirteen?",
+      "answer": "Not answerable",
+      "answer_format": "None",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/a5879805d70c854ea4361e43a84e3bb2.pdf"
+      ],
+      "doc_id": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [],
+      "evidence_sources": [],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0005",
+      "question": "Format the date mentioned on page 14 as YYYY-MM-DD.",
+      "answer": "2021-02-08",
+      "answer_format": "Str",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/a5879805d70c854ea4361e43a84e3bb2.pdf"
+      ],
+      "doc_id": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          14
+        ]
+      ],
+      "evidence_sources": [
+        "Pure-text (Plain-text)"
+      ],
+      "category": "Pure-text",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0006",
+      "question": "How many Exhibits are mentioned in the document?",
+      "answer": "27",
+      "answer_format": "Int",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/a5879805d70c854ea4361e43a84e3bb2.pdf"
+      ],
+      "doc_id": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          1
+        ],
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          2
+        ],
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          3
+        ],
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          4
+        ],
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          5
+        ],
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          6
+        ],
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          9
+        ],
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          10
+        ],
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          11
+        ],
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          12
+        ]
+      ],
+      "evidence_sources": [
+        "Pure-text (Plain-text)"
+      ],
+      "category": "Pure-text",
+      "cross_page": true
+    },
+    {
+      "id": "devb_0007",
+      "question": "Among the 26 Exhibits from P-1 to P-26, which Exhibits are not mentioned in the document? The answer should be formatted as a list, for example [\"P-1\",\"P-2\"]",
+      "answer": "['P-15', 'P-16', 'P-17', 'P-18']",
+      "answer_format": "List",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/a5879805d70c854ea4361e43a84e3bb2.pdf"
+      ],
+      "doc_id": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [],
+      "evidence_sources": [
+        "Pure-text (Plain-text)"
+      ],
+      "category": "Pure-text",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0008",
+      "question": "What is INF SERCRL LLP FAX No on page fourteen?",
+      "answer": "514-312-0292",
+      "answer_format": "Str",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/a5879805d70c854ea4361e43a84e3bb2.pdf"
+      ],
+      "doc_id": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          14
+        ]
+      ],
+      "evidence_sources": [
+        "Pure-text (Plain-text)"
+      ],
+      "category": "Pure-text",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0009",
+      "question": "what is the email id of the mtre laurent nahmiash ?",
+      "answer": "lnahmiash@infavocats.com",
+      "answer_format": "Str",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/a5879805d70c854ea4361e43a84e3bb2.pdf"
+      ],
+      "doc_id": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+      "doc_type": "Administration/Industry file",
+      "gold_pages": [
+        [
+          "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          14
+        ]
+      ],
+      "evidence_sources": [
+        "Pure-text (Plain-text)"
+      ],
+      "category": "Pure-text",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0010",
+      "question": "In the year when 58% of people thought it was too early to tell if Trump was a successful president, how many people believed that his economic policies had not much effect on the economic situation?",
+      "answer": "49%",
+      "answer_format": "Float",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PP_2019.01.17_Trump-economy_FINAL2.pdf"
+      ],
+      "doc_id": "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+          13
+        ],
+        [
+          "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+          14
+        ]
+      ],
+      "evidence_sources": [
+        "Chart"
+      ],
+      "category": "Chart",
+      "cross_page": true
+    },
+    {
+      "id": "devb_0011",
+      "question": "What is the percentage difference between the proportion of people who are very confident in Trump's ability to make wise decisions about healthy policy and those who are not confident at all?",
+      "answer": "Not answerable",
+      "answer_format": "None",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PP_2019.01.17_Trump-economy_FINAL2.pdf"
+      ],
+      "doc_id": "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [],
+      "evidence_sources": [],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0012",
+      "question": "Compared to Trump in January 2019, what higher percentage of Republicans believed that Clinton in February 1995 would be an unsuccessful president in the long run?",
+      "answer": "45%",
+      "answer_format": "Float",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PP_2019.01.17_Trump-economy_FINAL2.pdf"
+      ],
+      "doc_id": "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+          15
+        ]
+      ],
+      "evidence_sources": [
+        "Chart"
+      ],
+      "category": "Chart",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0013",
+      "question": "In the year when 40% of people thought it was too early to tell if Trump was a successful president, how many people believed that his economic policies had not much effect on the economic situation?",
+      "answer": "Not answerable",
+      "answer_format": "None",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PP_2019.01.17_Trump-economy_FINAL2.pdf"
+      ],
+      "doc_id": "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [],
+      "evidence_sources": [],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0014",
+      "question": "How many Republicans are not confident at all that Trump keeps his own business interests separate from the decisions he makes as president?",
+      "answer": "10%",
+      "answer_format": "Float",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PP_2019.01.17_Trump-economy_FINAL2.pdf"
+      ],
+      "doc_id": "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+          9
+        ]
+      ],
+      "evidence_sources": [
+        "Chart"
+      ],
+      "category": "Chart",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0015",
+      "question": "What is the proportion of people who say they are very confident in Lincoln's ability to handle an international crisis?",
+      "answer": "Not answerable",
+      "answer_format": "None",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PP_2019.01.17_Trump-economy_FINAL2.pdf"
+      ],
+      "doc_id": "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [],
+      "evidence_sources": [],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0016",
+      "question": "What is the percentage difference between the proportion of people who are very confident in Trump's ability to make wise decisions about immigration policy and those who are not confident at all?",
+      "answer": "16%",
+      "answer_format": "Float",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PP_2019.01.17_Trump-economy_FINAL2.pdf"
+      ],
+      "doc_id": "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+          7
+        ]
+      ],
+      "evidence_sources": [
+        "Chart"
+      ],
+      "category": "Chart",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0017",
+      "question": "In 2019, what is the percentage difference between those who are not too confident that Robert Mueller is conducting a fair investigation into Russian involvement in the 2016 election and those who were very confident in January 2018?",
+      "answer": "10%",
+      "answer_format": "Float",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PP_2019.01.17_Trump-economy_FINAL2.pdf"
+      ],
+      "doc_id": "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+          16
+        ],
+        [
+          "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+          17
+        ]
+      ],
+      "evidence_sources": [
+        "Chart"
+      ],
+      "category": "Chart",
+      "cross_page": true
+    },
+    {
+      "id": "devb_0018",
+      "question": "What is the proportion of people who say they are very confident in Trump's ability to handle an international crisis?",
+      "answer": "26%",
+      "answer_format": "Float",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PP_2019.01.17_Trump-economy_FINAL2.pdf"
+      ],
+      "doc_id": "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+          7
+        ]
+      ],
+      "evidence_sources": [
+        "Chart"
+      ],
+      "category": "Chart",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0019",
+      "question": "In 2019, by what percentage is the total proportion of people who say they expect their personal financial situation to improve some or a lot over the course of the next year higher than the proportion of those saying jobs are difficult to find in their community?",
+      "answer": "37%",
+      "answer_format": "Float",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/PP_2019.01.17_Trump-economy_FINAL2.pdf"
+      ],
+      "doc_id": "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+      "doc_type": "Research report / Introduction",
+      "gold_pages": [
+        [
+          "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+          20
+        ],
+        [
+          "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+          21
+        ]
+      ],
+      "evidence_sources": [
+        "Chart"
+      ],
+      "category": "Chart",
+      "cross_page": true
+    },
+    {
+      "id": "devb_0020",
+      "question": "What is total dividend of Erstwhile ITC Hotels Limited (in Rupee) between 1999 to 2000 year?",
+      "answer": "30216492.00",
+      "answer_format": "Float",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/f86d073b0d735ac873a65d906ba82758.pdf"
+      ],
+      "doc_id": "f86d073b0d735ac873a65d906ba82758.pdf",
+      "doc_type": "Financial report",
+      "gold_pages": [
+        [
+          "f86d073b0d735ac873a65d906ba82758.pdf",
+          13
+        ]
+      ],
+      "evidence_sources": [
+        "Table"
+      ],
+      "category": "Table",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0021",
+      "question": "What is total dividend of Erstwhile ITC Hotels Limited (in Rupee) between 2002 to 2003 year?",
+      "answer": "Not answerable",
+      "answer_format": "None",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/f86d073b0d735ac873a65d906ba82758.pdf"
+      ],
+      "doc_id": "f86d073b0d735ac873a65d906ba82758.pdf",
+      "doc_type": "Financial report",
+      "gold_pages": [],
+      "evidence_sources": [],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0022",
+      "question": "Which year this document was most likely published?",
+      "answer": "2007",
+      "answer_format": "Int",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/f86d073b0d735ac873a65d906ba82758.pdf"
+      ],
+      "doc_id": "f86d073b0d735ac873a65d906ba82758.pdf",
+      "doc_type": "Financial report",
+      "gold_pages": [],
+      "evidence_sources": [
+        "Pure-text (Plain-text)",
+        "Table",
+        "Chart"
+      ],
+      "category": "Table",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0023",
+      "question": "WHAT IS ITC LIMITED LOGO COLOR?",
+      "answer": "Blue",
+      "answer_format": "Str",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/f86d073b0d735ac873a65d906ba82758.pdf"
+      ],
+      "doc_id": "f86d073b0d735ac873a65d906ba82758.pdf",
+      "doc_type": "Financial report",
+      "gold_pages": [
+        [
+          "f86d073b0d735ac873a65d906ba82758.pdf",
+          0
+        ]
+      ],
+      "evidence_sources": [],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0024",
+      "question": "Among all in-office board members,  how many other chairmanships the person who attended the least board meetings hold on the boards of other companies?",
+      "answer": "4",
+      "answer_format": "Int",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/f86d073b0d735ac873a65d906ba82758.pdf"
+      ],
+      "doc_id": "f86d073b0d735ac873a65d906ba82758.pdf",
+      "doc_type": "Financial report",
+      "gold_pages": [
+        [
+          "f86d073b0d735ac873a65d906ba82758.pdf",
+          3
+        ],
+        [
+          "f86d073b0d735ac873a65d906ba82758.pdf",
+          5
+        ]
+      ],
+      "evidence_sources": [
+        "Table"
+      ],
+      "category": "Table",
+      "cross_page": true
+    },
+    {
+      "id": "devb_0025",
+      "question": "What percentage of the shareholder was held by foreign companies and institutional investors as of March 31, 2017?",
+      "answer": "Not answerable",
+      "answer_format": "None",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/f86d073b0d735ac873a65d906ba82758.pdf"
+      ],
+      "doc_id": "f86d073b0d735ac873a65d906ba82758.pdf",
+      "doc_type": "Financial report",
+      "gold_pages": [],
+      "evidence_sources": [],
+      "category": "Unanswerable",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0026",
+      "question": "What is total committee strengh of audit committee meetings and compensation committee meetings in 21st July,  2006?",
+      "answer": "8",
+      "answer_format": "Int",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/f86d073b0d735ac873a65d906ba82758.pdf"
+      ],
+      "doc_id": "f86d073b0d735ac873a65d906ba82758.pdf",
+      "doc_type": "Financial report",
+      "gold_pages": [
+        [
+          "f86d073b0d735ac873a65d906ba82758.pdf",
+          6
+        ],
+        [
+          "f86d073b0d735ac873a65d906ba82758.pdf",
+          7
+        ]
+      ],
+      "evidence_sources": [
+        "Table"
+      ],
+      "category": "Table",
+      "cross_page": true
+    },
+    {
+      "id": "devb_0027",
+      "question": "What percentage of the shareholder was held by foreign companies and institutional investors as of March 31, 2007?",
+      "answer": "44.96%",
+      "answer_format": "Float",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/f86d073b0d735ac873a65d906ba82758.pdf"
+      ],
+      "doc_id": "f86d073b0d735ac873a65d906ba82758.pdf",
+      "doc_type": "Financial report",
+      "gold_pages": [
+        [
+          "f86d073b0d735ac873a65d906ba82758.pdf",
+          9
+        ]
+      ],
+      "evidence_sources": [
+        "Table"
+      ],
+      "category": "Table",
+      "cross_page": false
+    },
+    {
+      "id": "devb_0028",
+      "question": "What is the sum ratio of shares held of the top-3 shareholders as on 31st, March, 2007?",
+      "answer": "51.02%",
+      "answer_format": "Float",
+      "doc_files": [
+        "benchmarks/mmlongbench/documents/f86d073b0d735ac873a65d906ba82758.pdf"
+      ],
+      "doc_id": "f86d073b0d735ac873a65d906ba82758.pdf",
+      "doc_type": "Financial report",
+      "gold_pages": [
+        [
+          "f86d073b0d735ac873a65d906ba82758.pdf",
+          9
+        ]
+      ],
+      "evidence_sources": [
+        "Table"
+      ],
+      "category": "Table",
+      "cross_page": false
+    }
+  ]
+}

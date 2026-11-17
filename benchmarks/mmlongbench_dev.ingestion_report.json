@@ -1,0 +1,126 @@
+{
+  "documents": {
+    "3276a5b991c49cf5f9a4af0f7d6fce67.pdf": {
+      "status": "ingested",
+      "filename": "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+      "document_id": "doc_03708bc596d91f8d",
+      "error": null,
+      "page_count": 16,
+      "element_counts": {
+        "SectionHeaderItem": 16,
+        "TextItem": 27,
+        "ListItem": 23,
+        "PictureItem": 3,
+        "CaptionItem": 2
+      },
+      "relationship_count": 903,
+      "total_vectors": 2797,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": true,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [
+          13,
+          14
+        ],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 515.08,
+        "elements": 71,
+        "embedding_seconds": 17.79,
+        "faiss_seconds": 0.32,
+        "total_seconds": 533.25
+      },
+      "wall_seconds": 533.3,
+      "seconds_per_page": 33.33
+    },
+    "PIP_Seniors-and-Tech-Use_040314.pdf": {
+      "status": "ingested",
+      "filename": "PIP_Seniors-and-Tech-Use_040314.pdf",
+      "document_id": "doc_11fc8671985f4a81",
+      "error": null,
+      "page_count": 27,
+      "element_counts": {
+        "TextItem": 117,
+        "SectionHeaderItem": 54,
+        "PictureItem": 9,
+        "ListItem": 4,
+        "CaptionItem": 3,
+        "TableItem": 13,
+        "TableRowItem": 248
+      },
+      "relationship_count": 3226,
+      "total_vectors": 3245,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": false,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 154.68,
+        "elements": 448,
+        "embedding_seconds": 41.24,
+        "faiss_seconds": 0.56,
+        "total_seconds": 196.6
+      },
+      "wall_seconds": 196.6,
+      "seconds_per_page": 7.28
+    },
+    "PI_2018.11.19_algorithms_FINAL.pdf": {
+      "status": "ingested",
+      "filename": "PI_2018.11.19_algorithms_FINAL.pdf",
+      "document_id": "doc_4f8f9048760c3ef3",
+      "error": null,
+      "page_count": 30,
+      "element_counts": {
+        "TextItem": 105,
+        "PictureItem": 16,
+        "SectionHeaderItem": 43,
+        "ListItem": 20,
+        "TableItem": 2,
+        "TableRowItem": 8,
+        "CaptionItem": 1
+      },
+      "relationship_count": 2791,
+      "total_vectors": 3440,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": false,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 183.8,
+        "elements": 195,
+        "embedding_seconds": 24.29,
+        "faiss_seconds": 0.44,
+        "total_seconds": 208.82
+      },
+      "wall_seconds": 208.8,
+      "seconds_per_page": 6.96
+    }
+  },
+  "totals": {
+    "documents": 3,
+    "ingested": 3,
+    "pages": 73,
+    "seconds": 938.7,
+    "seconds_per_page": 12.86
+  }
+}

@@ -1,0 +1,12 @@
+System,Embed s,Rerank s,Retrieval s,Generation s
+v2_rules,0.22,0.82,1.10,–
+m_t00_link,0.08,1.07,1.20,–
+m_t00_nolink,0.10,1.30,1.46,–
+m_t01_link,0.10,1.41,1.57,–
+m_t01_nolink,0.11,1.45,1.61,–
+m_t02_link,0.11,1.51,1.68,–
+m_t02_nolink,0.12,1.49,1.67,–
+m_t03_link,0.11,1.48,1.66,–
+m_t03_nolink,0.11,1.44,1.61,–
+m_t04_link,0.11,1.51,1.68,–
+m_t04_nolink,0.11,1.51,1.68,–

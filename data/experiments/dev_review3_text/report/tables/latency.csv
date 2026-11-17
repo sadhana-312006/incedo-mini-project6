@@ -1,0 +1,3 @@
+System,Embed s,Rerank s,Retrieval s,Generation s
+v2_rules,0.37,1.74,2.22,6.6
+r3_t00_nostop,0.12,1.66,1.86,6.7

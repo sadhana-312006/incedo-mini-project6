@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+System & Group & Recall@5 & Precision@5 & MRR@5 & nDCG@5 & Recall@10 & Ctx recall & Ctx precision & Ctx tokens & Recall/1k tok \\
+\midrule
+B3\_hybrid & baseline & 0.693 & 0.375 & 0.675 & 0.645 & 0.767 & 0.693 & 0.375 & 1387 & 0.506 \\
+StructRAG & structrag & 0.771 & 0.505 & 0.759 & 0.714 & 0.831 & 0.695 & 0.479 & 1050 & 0.854 \\
+s2\_F3 & variant & 0.771 & 0.505 & 0.759 & 0.714 & 0.831 & 0.700 & 0.442 & 1169 & 0.672 \\
+s3\_S2 & variant & 0.743 & 0.620 & 0.775 & 0.709 & 0.817 & 0.708 & 0.549 & 1208 & 0.675 \\
+s4\_S2\_F4 & variant & 0.743 & 0.620 & 0.775 & 0.709 & 0.817 & 0.778 & 0.380 & 2325 & 0.475 \\
+s4b\_F4\_only & variant & 0.771 & 0.505 & 0.759 & 0.714 & 0.831 & 0.770 & 0.360 & 2362 & 0.445 \\
+\bottomrule
+\end{tabular}
+\caption{Retrieval quality (page-level, macro-averaged over answerable questions) and the evidence actually passed to the LLM. Run dev\_steps, n=57 questions.}
+\label{tab:retrieval}
+\end{table}

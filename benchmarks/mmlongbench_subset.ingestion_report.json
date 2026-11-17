@@ -1,0 +1,533 @@
+{
+  "documents": {
+    "05-03-18-political-release.pdf": {
+      "status": "ingested",
+      "filename": "05-03-18-political-release.pdf",
+      "document_id": "doc_a1d9fc7160606054",
+      "error": null,
+      "page_count": 17,
+      "element_counts": {
+        "TextItem": 97,
+        "PictureItem": 16,
+        "SectionHeaderItem": 16,
+        "TableItem": 1,
+        "TableRowItem": 3
+      },
+      "relationship_count": 2552,
+      "total_vectors": 133,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": false,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 466.39,
+        "elements": 133,
+        "embedding_seconds": 62.14,
+        "faiss_seconds": 0.7,
+        "total_seconds": 529.6
+      },
+      "wall_seconds": 529.6,
+      "seconds_per_page": 31.15
+    },
+    "8dfc21ec151fb9d3578fc32d5c4e5df9.pdf": {
+      "status": "ingested",
+      "filename": "8dfc21ec151fb9d3578fc32d5c4e5df9.pdf",
+      "document_id": "doc_b38932583846e5de",
+      "error": null,
+      "page_count": 18,
+      "element_counts": {
+        "SectionHeaderItem": 95,
+        "PictureItem": 38,
+        "TextItem": 294,
+        "TableItem": 17,
+        "TableRowItem": 372,
+        "ListItem": 5
+      },
+      "relationship_count": 10921,
+      "total_vectors": 954,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": true,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [
+          17
+        ],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [
+        "image p11: image too small for OCR/description",
+        "image p12: image too small for OCR/description",
+        "image p12: image too small for OCR/description",
+        "image p12: image too small for OCR/description",
+        "image p12: image too small for OCR/description",
+        "image p12: image too small for OCR/description",
+        "image p12: image too small for OCR/description",
+        "image p13: image too small for OCR/description",
+        "image p15: image too small for OCR/description",
+        "image p15: image too small for OCR/description",
+        "image p15: image too small for OCR/description",
+        "image p15: image too small for OCR/description",
+        "image p15: image too small for OCR/description",
+        "image p18: image too small for OCR/description",
+        "image p18: image too small for OCR/description",
+        "image p18: image too small for OCR/description",
+        "image p18: image too small for OCR/description",
+        "image p18: image too small for OCR/description",
+        "image p18: image too small for OCR/description"
+      ],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 720.88,
+        "elements": 821,
+        "embedding_seconds": 115.01,
+        "faiss_seconds": 2.46,
+        "total_seconds": 838.62
+      },
+      "wall_seconds": 838.6,
+      "seconds_per_page": 46.59
+    },
+    "8e7c4cb542ad160f80fb3d795ada35d8.pdf": {
+      "status": "ingested",
+      "filename": "8e7c4cb542ad160f80fb3d795ada35d8.pdf",
+      "document_id": "doc_b5c5a7769d5fbcaf",
+      "error": null,
+      "page_count": 17,
+      "element_counts": {
+        "PictureItem": 26,
+        "SectionHeaderItem": 28,
+        "TextItem": 115,
+        "ListItem": 2,
+        "CaptionItem": 3,
+        "TableItem": 3,
+        "TableRowItem": 6
+      },
+      "relationship_count": 3641,
+      "total_vectors": 1137,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": false,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 482.23,
+        "elements": 183,
+        "embedding_seconds": 42.26,
+        "faiss_seconds": 0.76,
+        "total_seconds": 526.1
+      },
+      "wall_seconds": 526.1,
+      "seconds_per_page": 30.95
+    },
+    "PG_2020.05.21_International-Cooperation-COVID_FINAL.pdf": {
+      "status": "ingested",
+      "filename": "PG_2020.05.21_International-Cooperation-COVID_FINAL.pdf",
+      "document_id": "doc_7b4ecd097f7fcb98",
+      "error": null,
+      "page_count": 26,
+      "element_counts": {
+        "TextItem": 174,
+        "PictureItem": 24,
+        "SectionHeaderItem": 34,
+        "ListItem": 4,
+        "CaptionItem": 1,
+        "TableItem": 3,
+        "TableRowItem": 18
+      },
+      "relationship_count": 4797,
+      "total_vectors": 1395,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": false,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 403.78,
+        "elements": 258,
+        "embedding_seconds": 45.18,
+        "faiss_seconds": 1.02,
+        "total_seconds": 450.23
+      },
+      "wall_seconds": 450.2,
+      "seconds_per_page": 17.32
+    },
+    "afe620b9beac86c1027b96d31d396407.pdf": {
+      "status": "ingested",
+      "filename": "afe620b9beac86c1027b96d31d396407.pdf",
+      "document_id": "doc_a7b0ae685a743a0a",
+      "error": null,
+      "page_count": 20,
+      "element_counts": {
+        "SectionHeaderItem": 66,
+        "TextItem": 182,
+        "PictureItem": 6,
+        "TableItem": 15,
+        "TableRowItem": 186,
+        "ListItem": 19
+      },
+      "relationship_count": 6319,
+      "total_vectors": 1869,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": false,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 196.93,
+        "elements": 474,
+        "embedding_seconds": 148.22,
+        "faiss_seconds": 1.22,
+        "total_seconds": 346.54
+      },
+      "wall_seconds": 346.6,
+      "seconds_per_page": 17.33
+    },
+    "c31e6580d0175ab3f9d99d1ff0bfa000.pdf": {
+      "status": "ingested",
+      "filename": "c31e6580d0175ab3f9d99d1ff0bfa000.pdf",
+      "document_id": "doc_972056ce39de67fc",
+      "error": null,
+      "page_count": 20,
+      "element_counts": {
+        "TableItem": 1,
+        "SectionHeaderItem": 19,
+        "TextItem": 11,
+        "PictureItem": 17,
+        "ListItem": 4,
+        "CaptionItem": 9
+      },
+      "relationship_count": 479,
+      "total_vectors": 1930,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": true,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [
+          19
+        ],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 829.01,
+        "elements": 61,
+        "embedding_seconds": 25.34,
+        "faiss_seconds": 0.21,
+        "total_seconds": 854.7
+      },
+      "wall_seconds": 854.7,
+      "seconds_per_page": 42.73
+    },
+    "e79deb02a0c0e87511080836c5d4347b.pdf": {
+      "status": "ingested",
+      "filename": "e79deb02a0c0e87511080836c5d4347b.pdf",
+      "document_id": "doc_ca33492fafca0831",
+      "error": null,
+      "page_count": 17,
+      "element_counts": {
+        "PictureItem": 14,
+        "SectionHeaderItem": 33,
+        "TextItem": 83,
+        "TableItem": 10,
+        "TableRowItem": 111,
+        "ListItem": 2
+      },
+      "relationship_count": 2931,
+      "total_vectors": 2183,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": false,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 201.61,
+        "elements": 253,
+        "embedding_seconds": 40.32,
+        "faiss_seconds": 0.55,
+        "total_seconds": 242.61
+      },
+      "wall_seconds": 242.6,
+      "seconds_per_page": 14.27
+    },
+    "ecommerceopportunityindia-141124010546-conversion-gate01_95.pdf": {
+      "status": "ingested",
+      "filename": "ecommerceopportunityindia-141124010546-conversion-gate01_95.pdf",
+      "document_id": "doc_711e018acdc5c26f",
+      "error": null,
+      "page_count": 28,
+      "element_counts": {
+        "PictureItem": 30,
+        "SectionHeaderItem": 16,
+        "TextItem": 25,
+        "TableItem": 1,
+        "TableRowItem": 6,
+        "ListItem": 1
+      },
+      "relationship_count": 914,
+      "total_vectors": 2262,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": true,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28
+        ],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 735.0,
+        "elements": 79,
+        "embedding_seconds": 15.45,
+        "faiss_seconds": 0.22,
+        "total_seconds": 750.72
+      },
+      "wall_seconds": 750.7,
+      "seconds_per_page": 26.81
+    },
+    "f8d3a162ab9507e021d83dd109118b60.pdf": {
+      "status": "ingested",
+      "filename": "f8d3a162ab9507e021d83dd109118b60.pdf",
+      "document_id": "doc_f2eb17a3ad57b7cf",
+      "error": null,
+      "page_count": 17,
+      "element_counts": {
+        "SectionHeaderItem": 76,
+        "TextItem": 69,
+        "ListItem": 57,
+        "TableItem": 4,
+        "PictureItem": 1,
+        "TableRowItem": 7
+      },
+      "relationship_count": 3434,
+      "total_vectors": 2476,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": false,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 53.76,
+        "elements": 214,
+        "embedding_seconds": 18.44,
+        "faiss_seconds": 0.45,
+        "total_seconds": 72.87
+      },
+      "wall_seconds": 72.9,
+      "seconds_per_page": 4.29
+    },
+    "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf": {
+      "status": "ingested",
+      "filename": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf",
+      "document_id": "doc_9304adb2d85ad606",
+      "error": null,
+      "page_count": 23,
+      "element_counts": {
+        "TextItem": 7,
+        "SectionHeaderItem": 49,
+        "PictureItem": 65,
+        "ListItem": 22,
+        "TableItem": 1,
+        "TableRowItem": 3
+      },
+      "relationship_count": 1824,
+      "total_vectors": 2623,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": true,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [
+        "image p23: image too small for OCR/description",
+        "image p23: image too small for OCR/description"
+      ],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 854.81,
+        "elements": 147,
+        "embedding_seconds": 22.26,
+        "faiss_seconds": 0.34,
+        "total_seconds": 877.53
+      },
+      "wall_seconds": 877.5,
+      "seconds_per_page": 38.15
+    },
+    "measuringsuccessonfacebooktwitterlinkedin-160317142140_95.pdf": {
+      "status": "ingested",
+      "filename": "measuringsuccessonfacebooktwitterlinkedin-160317142140_95.pdf",
+      "document_id": "doc_8d5e3496c7681615",
+      "error": null,
+      "page_count": 25,
+      "element_counts": {
+        "SectionHeaderItem": 25,
+        "TextItem": 23,
+        "PictureItem": 23,
+        "TableItem": 4,
+        "TableRowItem": 26,
+        "ListItem": 2
+      },
+      "relationship_count": 1137,
+      "total_vectors": 2726,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": true,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [
+        "image p16: image too small for OCR/description",
+        "image p16: image too small for OCR/description",
+        "image p16: image too small for OCR/description",
+        "image p16: image too small for OCR/description",
+        "image p16: image too small for OCR/description",
+        "image p16: image too small for OCR/description",
+        "image p16: image too small for OCR/description"
+      ],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 334.0,
+        "elements": 103,
+        "embedding_seconds": 9.19,
+        "faiss_seconds": 0.2,
+        "total_seconds": 343.41
+      },
+      "wall_seconds": 343.4,
+      "seconds_per_page": 13.74
+    }
+  },
+  "totals": {
+    "documents": 11,
+    "ingested": 11,
+    "pages": 228,
+    "seconds": 5832.9,
+    "seconds_per_page": 25.58
+  }
+}

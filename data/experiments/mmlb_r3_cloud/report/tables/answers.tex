@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+System & Accuracy & 95\% CI & F1 & Refusal P & Refusal R & Citation precision & Faithfulness & Completeness & Citation corr. & Gen. s \\
+\midrule
+StructRAG & 0.550 & [0.449, 0.642] & 0.506 & 0.500 & 0.885 & 0.759 & – & – & – & 6.7 \\
+B0\_bm25 & 0.503 & [0.404, 0.595] & 0.456 & 0.421 & 0.923 & 0.819 & – & – & – & 8.2 \\
+B2\_dense\_rerank & 0.511 & [0.418, 0.610] & 0.452 & 0.446 & 0.962 & 0.717 & – & – & – & 7.0 \\
+B3\_hybrid & 0.527 & [0.436, 0.620] & 0.492 & 0.442 & 0.885 & 0.725 & – & – & – & 7.0 \\
+A\_no\_adaptive & 0.550 & [0.450, 0.642] & 0.506 & 0.500 & 0.885 & 0.752 & – & – & – & 7.2 \\
+StructRAG\_marginal & 0.521 & [0.422, 0.613] & 0.473 & 0.469 & 0.885 & 0.787 & – & – & – & 7.0 \\
+StructRAG\_review3 & 0.522 & [0.430, 0.615] & 0.492 & 0.457 & 0.808 & 0.795 & – & – & – & 6.7 \\
+\bottomrule
+\end{tabular}
+\caption{Answer quality: MMLongBench-Doc accuracy/F1 (official scoring rules), refusal behaviour, citation precision and LLM-judge scores (0-5). Run mmlb\_r3\_cloud, n=109 questions.}
+\label{tab:answers}
+\end{table}

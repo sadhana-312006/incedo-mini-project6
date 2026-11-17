@@ -1,0 +1,13 @@
+System,Removed component,ΔRecall@5,ΔnDCG@5,ΔCtx recall,ΔCtx tokens,p (Recall@5)
+A_no_bm25,Without BM25 lexical channel,0.003,-0.004,0.006,-6,1.000
+A_no_modality,Without table and image candidate channels,0.000,0.000,0.000,-4,1.000
+A_no_structural_ref,Without structural reference channel (Table N / Fig. N lookup),0.000,0.000,0.000,0,1.000
+A_no_rrf,Round-robin interleaving instead of reciprocal rank fusion,-0.014,-0.017,-0.006,12,0.506
+A_no_rerank,Without cross-encoder reranking (fused order),-0.041,-0.047,0.179,598,0.271
+A_no_id_bonus,Without exact-identifier rerank bonus,-0.012,-0.012,0.000,1,1.000
+A_no_promotion,Without row/caption promotion to parent table/figure,-0.030,-0.014,-0.018,-55,0.054
+A_no_expansion,Without structural expansion,0.000,0.000,0.018,-42,1.000
+A_no_adaptive,Plain top-8 instead of adaptive evidence selection,0.000,0.000,0.177,811,1.000
+A_no_table_rows,Without table-row elements,-0.002,-0.005,0.004,-25,1.000
+A_no_context_text,Elements embedded and BM25-indexed as raw content (no section path / caption / context prefix),0.023,0.025,0.000,23,0.185
+A_no_image_description,Figures indexed without the vision-model description (caption + OCR + context only),-0.020,-0.016,-0.012,-2,0.517

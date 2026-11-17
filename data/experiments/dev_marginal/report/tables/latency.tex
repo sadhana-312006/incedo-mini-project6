@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrr}
+\toprule
+System & Embed s & Rerank s & Retrieval s & Generation s \\
+\midrule
+v2\_rules & 0.22 & 0.82 & 1.10 & – \\
+m\_t00\_link & 0.08 & 1.07 & 1.20 & – \\
+m\_t00\_nolink & 0.10 & 1.30 & 1.46 & – \\
+m\_t01\_link & 0.10 & 1.41 & 1.57 & – \\
+m\_t01\_nolink & 0.11 & 1.45 & 1.61 & – \\
+m\_t02\_link & 0.11 & 1.51 & 1.68 & – \\
+m\_t02\_nolink & 0.12 & 1.49 & 1.67 & – \\
+m\_t03\_link & 0.11 & 1.48 & 1.66 & – \\
+m\_t03\_nolink & 0.11 & 1.44 & 1.61 & – \\
+m\_t04\_link & 0.11 & 1.51 & 1.68 & – \\
+m\_t04\_nolink & 0.11 & 1.51 & 1.68 & – \\
+\bottomrule
+\end{tabular}
+\caption{Mean latency per question on CPU. Run dev\_marginal, n=57 questions.}
+\label{tab:latency}
+\end{table}

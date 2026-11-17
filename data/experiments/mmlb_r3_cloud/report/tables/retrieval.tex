@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+System & Group & Recall@5 & Precision@5 & MRR@5 & nDCG@5 & Recall@10 & Ctx recall & Ctx precision & Ctx tokens & Recall/1k tok \\
+\midrule
+StructRAG & structrag & 0.817 & 0.298 & 0.757 & 0.738 & 0.881 & 0.726 & 0.467 & 1331 & 0.726 \\
+B0\_bm25 & baseline & 0.709 & 0.345 & 0.674 & 0.642 & 0.788 & 0.709 & 0.359 & 1259 & 0.621 \\
+B2\_dense\_rerank & baseline & 0.688 & 0.360 & 0.688 & 0.631 & 0.814 & 0.688 & 0.360 & 1316 & 0.561 \\
+B3\_hybrid & baseline & 0.676 & 0.360 & 0.699 & 0.633 & 0.808 & 0.676 & 0.360 & 1316 & 0.559 \\
+A\_no\_adaptive & ablation & 0.817 & 0.298 & 0.757 & 0.738 & 0.881 & 0.731 & 0.482 & 1590 & 0.539 \\
+StructRAG\_marginal & structrag & 0.817 & 0.298 & 0.757 & 0.738 & 0.881 & 0.713 & 0.510 & 1077 & 1.039 \\
+StructRAG\_review3 & structrag & 0.817 & 0.298 & 0.757 & 0.738 & 0.881 & 0.708 & 0.533 & 888 & 1.071 \\
+R3\_no\_relevance & ablation & 0.817 & 0.298 & 0.757 & 0.738 & 0.881 & 0.669 & 0.598 & 642 & 1.466 \\
+R3\_no\_structural & ablation & 0.817 & 0.298 & 0.757 & 0.738 & 0.881 & 0.685 & 0.549 & 715 & 1.314 \\
+R3\_no\_coherence & ablation & 0.817 & 0.298 & 0.757 & 0.738 & 0.881 & 0.702 & 0.527 & 850 & 1.159 \\
+R3\_no\_modality & ablation & 0.817 & 0.298 & 0.757 & 0.738 & 0.881 & 0.708 & 0.533 & 877 & 1.071 \\
+R3\_no\_utility & ablation & 0.817 & 0.298 & 0.757 & 0.738 & 0.881 & 0.692 & 0.539 & 777 & 1.159 \\
+R3\_no\_complementarity & ablation & 0.817 & 0.298 & 0.757 & 0.738 & 0.881 & 0.682 & 0.560 & 838 & 1.103 \\
+R3\_no\_redundancy & ablation & 0.817 & 0.298 & 0.757 & 0.738 & 0.881 & 0.727 & 0.505 & 1038 & 0.941 \\
+R3\_no\_cost & ablation & 0.817 & 0.298 & 0.757 & 0.738 & 0.881 & 0.744 & 0.456 & 1309 & 0.721 \\
+R3\_no\_adaptive\_stop & ablation & 0.817 & 0.298 & 0.757 & 0.738 & 0.881 & 0.745 & 0.421 & 1221 & 0.701 \\
+R3\_plus\_sufficiency\_stop & ablation & 0.817 & 0.298 & 0.757 & 0.738 & 0.881 & 0.696 & 0.538 & 864 & 1.107 \\
+\bottomrule
+\end{tabular}
+\caption{Retrieval quality (page-level, macro-averaged over answerable questions) and the evidence actually passed to the LLM. Run mmlb\_r3\_cloud, n=109 questions.}
+\label{tab:retrieval}
+\end{table}

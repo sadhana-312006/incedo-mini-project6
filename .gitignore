@@ -1,0 +1,66 @@
+﻿# --- Secrets: never commit (database password, API keys) ---
+.env
+.env.*
+!.env.example
+!.env.benchmark.example
+!.env.cloud.example
+
+# --- Python / tooling ---
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.cache/
+catboost_info/
+.vscode/
+.idea/
+.claude/
+
+# --- Frontend build output ---
+frontend/node_modules/
+frontend/dist/
+
+# --- Local runtime data (documents, images, indexes, database dumps) ---
+uploads/
+extracted_images/
+temp_batches/
+ocr_sample.pdf
+*.bin
+*.npy
+*.bin.meta.json
+*.lock
+*.tmp
+*.log
+*.db
+*.sqlite3
+
+# Working data: only the experiment reports (metrics, tables, per-question results) are published
+/data/*
+!/data/experiments/
+/data/experiments/*/*
+!/data/experiments/*/report/
+
+# Benchmark PDFs are downloaded from Hugging Face (see backend/experiments/mmlongbench.py)
+benchmarks/mmlongbench/
+
+# --- Reports, paper and personal documents (kept local, not public) ---
+docs/report/
+docs/research/paper/
+docs/Question_EvaluationMetrics.xlsx
+report_build_*/
+scripts/build_report.ps1
+scripts/report_finalize.ps1
+scripts/report_to_docx.py
+scripts/report_figures.py
+scripts/paper_figures.py
+scripts/paper_to_pdf.py
+scripts/paper_to_docx.py
+
+# --- OS / Office leftovers ---
+*.lnk
+~$*
+.DS_Store
+Thumbs.db
+
+# Previous repository history (kept locally only)
+.git-old-MultiModal_RAG/

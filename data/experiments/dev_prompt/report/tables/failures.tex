@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+System & Answerable n & correct & generator error & answer not in context & selection miss & retrieval miss \\
+\midrule
+v2\_prompt1 & 42 & 3 (7\%) & 14 (33\%) & 24 (57\%) & 1 (2\%) & 0 (0\%) \\
+v2\_prompt2 & 42 & 4 (10\%) & 13 (31\%) & 24 (57\%) & 1 (2\%) & 0 (0\%) \\
+v2\_prompt0 & 42 & 0 (0\%) & 14 (33\%) & 25 (60\%) & 1 (2\%) & 2 (5\%) \\
+v2\_prompt3 & 42 & 11 (26\%) & 9 (21\%) & 21 (50\%) & 1 (2\%) & 0 (0\%) \\
+\bottomrule
+\end{tabular}
+\caption{Where answerable questions fail, in pipeline order: retrieval miss (no gold page in top-10), selection miss (ranked but not sent), answer not in context, generator error (answer in context but wrong), correct (official score ≥ 0.5). Run dev\_prompt, n=57 questions.}
+\label{tab:failures}
+\end{table}

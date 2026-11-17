@@ -1,0 +1,7 @@
+System,Answerable n,correct,generator error,answer not in context,selection miss,retrieval miss
+StructRAG,83,37 (45%),9 (11%),27 (33%),6 (7%),4 (5%)
+B3_hybrid,83,35 (42%),10 (12%),26 (31%),5 (6%),7 (8%)
+B2_dense_rerank,83,31 (37%),9 (11%),32 (39%),4 (5%),7 (8%)
+StructRAG_marginal,83,34 (41%),10 (12%),30 (36%),5 (6%),4 (5%)
+A_no_adaptive,83,37 (45%),10 (12%),27 (33%),5 (6%),4 (5%)
+B0_bm25,83,31 (37%),13 (16%),28 (34%),2 (2%),9 (11%)

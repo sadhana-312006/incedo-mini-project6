@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrr}
+\toprule
+Category & n & StructRAG R@5 & StructRAG\_review3 R@5 \\
+\midrule
+Chart & 20 & 0.838 & 0.838 \\
+Figure & 15 & 0.711 & 0.711 \\
+Layout & 6 & 0.675 & 0.675 \\
+Pure-text & 22 & 0.826 & 0.826 \\
+Table & 19 & 0.895 & 0.895 \\
+Unanswerable & 27 & 1.000 & 1.000 \\
+\bottomrule
+\end{tabular}
+\caption{Recall@5 by evidence modality of the question. Run mmlb\_r3\_cloud\_images, n=109 questions.}
+\label{tab:by_category}
+\end{table}

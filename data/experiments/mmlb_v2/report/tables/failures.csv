@@ -1,0 +1,5 @@
+System,Answerable n,correct,generator error,answer not in context,selection miss,retrieval miss
+B3_hybrid,83,8 (10%),24 (29%),38 (46%),6 (7%),7 (8%)
+StructRAG,83,6 (7%),26 (31%),39 (47%),7 (8%),5 (6%)
+StructRAG_v1,83,3 (4%),23 (28%),30 (36%),19 (23%),8 (10%)
+A_no_structure_context,83,12 (14%),18 (22%),40 (48%),5 (6%),8 (10%)

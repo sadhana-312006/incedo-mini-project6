@@ -1,0 +1,4 @@
+System,Accuracy,95% CI,F1,Refusal P,Refusal R,Citation precision,Faithfulness,Completeness,Citation corr.,Gen. s
+cloud_p2,0.474,"[0.333, 0.596]",0.371,0.483,0.933,0.780,–,–,–,6.7
+cloud_p3,0.509,"[0.368, 0.632]",0.436,0.571,0.800,0.799,–,–,–,6.9
+cloud_p3plain,0.509,"[0.368, 0.632]",0.421,0.565,0.867,0.764,–,–,–,6.7

@@ -1,0 +1,5 @@
+System,Accuracy,95% CI,F1,Refusal P,Refusal R,Citation precision,Faithfulness,Completeness,Citation corr.,Gen. s
+B3_hybrid,0.272,"[0.189, 0.358]",0.124,0.314,0.846,0.607,3.33,3.48,4.30,28.2
+StructRAG,0.266,"[0.183, 0.358]",0.104,0.299,0.885,0.713,3.38,3.35,4.33,30.2
+StructRAG_v1,0.220,"[0.147, 0.303]",0.056,0.250,0.808,0.611,–,–,–,16.2
+A_no_structure_context,0.297,"[0.210, 0.383]",0.188,0.296,0.808,0.712,–,–,–,17.0

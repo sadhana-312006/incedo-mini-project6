@@ -1,0 +1,4 @@
+System,Embed s,Rerank s,Retrieval s,Generation s
+StructRAG,0.11,1.48,1.67,87.2
+B3_hybrid,–,1.85,1.96,49.6
+B2_dense_rerank,–,1.39,1.51,32.1

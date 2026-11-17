@@ -1,0 +1,2 @@
+System,Removed component,ΔRecall@5,ΔnDCG@5,ΔCtx recall,ΔCtx tokens,p (Recall@5)
+A_no_adaptive,Plain top-k instead of gate/margin/redundancy/budget selection,0.000,0.000,0.006,259,1.000

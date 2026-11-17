@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrr}
+\toprule
+System & Embed s & Rerank s & Retrieval s & Generation s \\
+\midrule
+cloud\_p2 & 0.18 & 0.63 & 0.87 & 6.7 \\
+cloud\_p3 & 0.05 & 0.68 & 0.77 & 6.9 \\
+cloud\_p3plain & 0.05 & 0.77 & 0.87 & 6.7 \\
+\bottomrule
+\end{tabular}
+\caption{Mean latency per question on CPU. Run dev\_cloud, n=57 questions.}
+\label{tab:latency}
+\end{table}

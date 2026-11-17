@@ -1,0 +1,5 @@
+System,Answerable n,correct,generator error,answer not in context,selection miss,retrieval miss
+v2_prompt1,42,3 (7%),14 (33%),24 (57%),1 (2%),0 (0%)
+v2_prompt2,42,4 (10%),13 (31%),24 (57%),1 (2%),0 (0%)
+v2_prompt0,42,0 (0%),14 (33%),25 (60%),1 (2%),2 (5%)
+v2_prompt3,42,11 (26%),9 (21%),21 (50%),1 (2%),0 (0%)

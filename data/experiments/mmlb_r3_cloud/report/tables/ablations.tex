@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+System & Removed component & $\Delta$Recall@5 & $\Delta$nDCG@5 & $\Delta$Ctx recall & $\Delta$Ctx tokens & p (Recall@5) \\
+\midrule
+A\_no\_adaptive & Plain top-k instead of gate/margin/redundancy/budget selection & 0.000 & 0.000 & 0.006 & 259 & 1.000 \\
+R3\_no\_relevance & Review 3 selector without the element relevance term & 0.000 & 0.000 & -0.057 & -688 & 1.000 \\
+R3\_no\_structural & Review 3 selector without the structural (region) relevance term & 0.000 & 0.000 & -0.041 & -616 & 1.000 \\
+R3\_no\_coherence & Review 3 selector without the coherence term & 0.000 & 0.000 & -0.024 & -481 & 1.000 \\
+R3\_no\_modality & Review 3 selector without the modality fit term & 0.000 & 0.000 & -0.018 & -453 & 1.000 \\
+R3\_no\_utility & Review 3 selector without the utility (expected answer type) term & 0.000 & 0.000 & -0.034 & -553 & 1.000 \\
+R3\_no\_complementarity & Review 3 selector without the complementarity term & 0.000 & 0.000 & -0.044 & -492 & 1.000 \\
+R3\_no\_redundancy & Review 3 selector without the redundancy (penalty and duplicate filter) term & 0.000 & 0.000 & 0.001 & -293 & 1.000 \\
+R3\_no\_cost & Review 3 selector without the context cost term & 0.000 & 0.000 & 0.018 & -22 & 1.000 \\
+R3\_no\_adaptive\_stop & Review 3 selector without adaptive stopping (fills up to 5 units) & 0.000 & 0.000 & 0.019 & -109 & 1.000 \\
+R3\_plus\_sufficiency\_stop & Review 3 selector with the sufficiency stop on (rejected on dev) & 0.000 & 0.000 & -0.030 & -467 & 1.000 \\
+\bottomrule
+\end{tabular}
+\caption{Ablations: change relative to full StructRAG (negative = the removed component helps). p: paired permutation test on Recall@5. Run mmlb\_r3\_cloud, n=109 questions.}
+\label{tab:ablations}
+\end{table}

@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrr}
+\toprule
+Category & n & StructRAG R@5 & B3\_hybrid R@5 & B2\_dense\_rerank R@5 \\
+\midrule
+Chart & 20 & 0.838 & 0.720 & 0.770 \\
+Figure & 15 & 0.711 & 0.533 & 0.567 \\
+Layout & 6 & 0.675 & 0.492 & 0.492 \\
+Pure-text & 22 & 0.826 & 0.701 & 0.655 \\
+Table & 19 & 0.895 & 0.789 & 0.816 \\
+Unanswerable & 27 & 1.000 & 0.500 & 0.500 \\
+\bottomrule
+\end{tabular}
+\caption{Recall@5 by evidence modality of the question. Run mmlb\_v2\_7b, n=109 questions.}
+\label{tab:by_category}
+\end{table}
