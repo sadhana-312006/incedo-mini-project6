@@ -1,4 +1,4 @@
-# StructRAG
+# Incedo Mini Project 6
 
 Structure-aware multimodal Retrieval-Augmented Generation for technical/service manuals and similar PDFs.
 
