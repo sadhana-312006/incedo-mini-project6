@@ -1,0 +1,152 @@
+{
+  "description": "Grounding test set (invented documents). 'true' statements are stated or directly implied by the evidence; 'false' ones change a number, flip the meaning, swap a name or add a claim. 'citations' checks the status given to a cited or uncited sentence. The 'develop' documents were used to choose the checker; the 'confirm' documents were written before the second round and used once to confirm it.",
+  "documents": [
+    {
+      "name": "pump manual",
+      "evidence": "PX-400 pump: operation and care\n• The PX-400  pump  was introduced in 2016 as the replacement for the PX-300.\n• The maximum flow rate is 55 litres per minute at a pressure of 4 bar.\n• The mechanical seal must be replaced every 18 months or after 6,000 operating hours.\n• Operators are not allowed to run the pump dry, because dry running damages the seal.\n• The strainer is cleaned weekly by the operator, while bearings are inspected by a certified technician.\n• Error E-2051 means that the motor temperature is too high.\n• The warranty covers the motor for five years and the housing for two years.\n• The pump may be used with clean water and glycol mixtures but not with sea water.",
+      "true": [
+        "The PX-400 replaced the PX-300.",
+        "The PX-400 pump was introduced in 2016.",
+        "The pump delivers at most 55 litres per minute at 4 bar.",
+        "The mechanical seal has to be changed every 18 months or after 6000 operating hours.",
+        "Running the pump dry damages the seal.",
+        "Bearings are inspected by a certified technician.",
+        "E-2051 indicates that the motor is too hot.",
+        "The motor is under warranty for five years.",
+        "The pump must not be used with sea water."
+      ],
+      "false": [
+        "The PX-300 replaced the PX-400.",
+        "The PX-400 pump was introduced in 2018.",
+        "The pump delivers at most 75 litres per minute at 4 bar.",
+        "The mechanical seal has to be replaced every 24 months.",
+        "The mechanical seal must be replaced after 8,000 operating hours.",
+        "Operators are allowed to run the pump dry.",
+        "Bearings are inspected weekly by the operator.",
+        "Error E-2051 means that the motor temperature is too low.",
+        "The warranty covers the housing for five years.",
+        "The pump may be used with sea water.",
+        "The strainer is cleaned by a certified technician.",
+        "The PX-400 is the most popular pump in Europe.",
+        "The strainer must be replaced every 18 months."
+      ],
+      "split": "develop"
+    },
+    {
+      "name": "research summary",
+      "evidence": "Battery field study\n• The study followed 240 households in three cities between 2019 and 2021.\n• Home batteries reduced evening grid demand by 31 percent on average.\n• Savings were larger in Lisbon than in Oslo.\n• Households with rooftop solar panels saved 180 euros per year, and households without panels saved 60 euros.\n• Battery capacity fell by 8 percent after two years of use.\n• The authors recommend time-of-use tariffs but do not recommend mandatory installation.\n• Noise complaints were reported by only four households.",
+      "true": [
+        "The study covered 240 households in three cities.",
+        "Evening grid demand fell by an average of 31 percent.",
+        "Lisbon saw larger savings than Oslo.",
+        "Homes with rooftop solar saved 180 euros a year.",
+        "Batteries lost 8 percent of their capacity after two years.",
+        "The authors are in favour of time-of-use tariffs.",
+        "Four households complained about noise."
+      ],
+      "false": [
+        "The study covered 420 households in three cities.",
+        "Evening grid demand rose by an average of 31 percent.",
+        "Oslo saw larger savings than Lisbon.",
+        "Households without solar panels saved 180 euros per year.",
+        "Batteries lost 18 percent of their capacity after two years.",
+        "The authors recommend mandatory installation.",
+        "Most households complained about noise.",
+        "The study followed households between 2015 and 2018.",
+        "The batteries were paid for by the government."
+      ],
+      "split": "develop"
+    },
+    {
+      "name": "leave policy",
+      "split": "confirm",
+      "evidence": "Leave policy for employees\n• Full-time employees receive 24 days of paid leave per calendar year.\n• Part-time employees receive leave in proportion to their working hours.\n• Up to 5 unused days can be carried over, but they expire on 31 March.\n• Requests longer than 10 days need the approval of the department head; shorter requests are approved by the team leader.\n• Sick leave longer than 3 days requires a medical certificate.\n• Parental leave is 26 weeks for the primary caregiver and 4 weeks for the secondary caregiver.\n• Employees on probation cannot take paid leave, except in emergencies.\n• Unused leave is not paid out when an employee resigns.",
+      "true": [
+        "Full-time staff get 24 days of paid leave a year.",
+        "Leave for part-time employees depends on their working hours.",
+        "At most 5 unused days can be carried over.",
+        "Carried-over days expire on 31 March.",
+        "Leave of more than 10 days must be approved by the department head.",
+        "A medical certificate is needed for sick leave of more than 3 days.",
+        "The primary caregiver receives 26 weeks of parental leave.",
+        "Employees who resign are not paid for unused leave."
+      ],
+      "false": [
+        "Part-time employees receive 24 days of paid leave per calendar year.",
+        "Up to 15 unused days can be carried over.",
+        "Carried-over days expire on 31 December.",
+        "Requests longer than 10 days are approved by the team leader.",
+        "Sick leave of one day requires a medical certificate.",
+        "The secondary caregiver receives 26 weeks of parental leave.",
+        "Employees on probation can always take paid leave.",
+        "Unused leave is paid out when an employee resigns.",
+        "Employees can work from home two days a week.",
+        "Managers receive more paid leave than other employees."
+      ]
+    },
+    {
+      "name": "river project",
+      "split": "confirm",
+      "evidence": "Restoration of the Arven river\n• The project was started by the regional council in 2008 and completed in 2015.\n• Two old dams were removed, while the dam at Holt was kept to protect the town from floods.\n• Salmon returned to the upper river in 2012, but eels have not returned.\n• Farmers opposed the plan at first and supported it after receiving compensation.\n• Water quality improved from poor to good, according to the environment agency.\n• The total cost was 42 million euros, of which the national government paid one third.\n• Fishing is permitted below Holt and prohibited above it.",
+      "true": [
+        "The regional council started the project in 2008.",
+        "The project was finished in 2015.",
+        "The Holt dam was kept for flood protection.",
+        "Salmon came back to the upper river in 2012.",
+        "Farmers were against the plan at first.",
+        "The environment agency found that water quality had improved.",
+        "The project cost 42 million euros in total.",
+        "Fishing is not allowed above Holt."
+      ],
+      "false": [
+        "The national government started the project in 2008.",
+        "The project was completed in 2012.",
+        "The dam at Holt was removed.",
+        "Eels returned to the upper river in 2012.",
+        "Farmers supported the plan from the beginning.",
+        "Water quality fell from good to poor.",
+        "The regional council paid one third of the total cost.",
+        "The total cost was 24 million euros.",
+        "Fishing is permitted above Holt.",
+        "The project created 500 jobs."
+      ]
+    }
+  ],
+  "citations": {
+    "evidence": [
+      {
+        "number": 1,
+        "retrieved_content": "Cleaning\n• The strainer is cleaned weekly by the operator.\n• Only a soft brush may be used."
+      },
+      {
+        "number": 2,
+        "retrieved_content": "Faults\n• Error E-2051 means that the motor temperature is too high.\n• The display flashes red during a fault."
+      }
+    ],
+    "cases": [
+      {
+        "text": "The strainer is cleaned weekly by the operator [1].",
+        "expected": "supported"
+      },
+      {
+        "text": "Error E-2051 means that the motor temperature is too high [1].",
+        "expected": "miscited",
+        "found_in": [
+          2
+        ]
+      },
+      {
+        "text": "The display flashes red during a fault.",
+        "expected": "uncited_supported"
+      },
+      {
+        "text": "Error E-2051 means that the oil level is too low [2].",
+        "expected": "unsupported"
+      },
+      {
+        "text": "The warranty on the motor lasts for five years.",
+        "expected": "uncited_unsupported"
+      }
+    ]
+  }
+}

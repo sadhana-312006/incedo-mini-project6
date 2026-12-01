@@ -1,0 +1,13 @@
+{
+  "description": "Regression thresholds for tests/test_quality_gate.py. The reference is the frozen development run of the final selector with figure images; a new run passes if every metric is within the tolerance.",
+  "reference_run": "dev_review3_images",
+  "reference_system": "v2_rules",
+  "candidate_system": "StructRAG",
+  "metrics": {
+    "retrieval.recall@5": {"tolerance": 0.02},
+    "retrieval.ndcg@5": {"tolerance": 0.02},
+    "answers.accuracy": {"tolerance": 0.03},
+    "answers.citation_precision": {"tolerance": 0.05},
+    "answers.refusal_rate": {"tolerance": 0.05, "higher_is_better": false}
+  }
+}

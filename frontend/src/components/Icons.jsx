@@ -18,6 +18,12 @@ export const SendIcon = (p) => (
 export const CloseIcon = (p) => (
   <svg {...base} {...p}><path d="M6 6l12 12M18 6L6 18" /></svg>
 );
+export const GaugeIcon = (p) => (
+  <svg {...base} {...p}><path d="M4 18a8 8 0 1 1 16 0M12 18l4-6M8 18h0M16 18h0" /></svg>
+);
+export const PromptIcon = (p) => (
+  <svg {...base} {...p}><path d="M4 5h16v11H8l-4 4zM8 9h8M8 12h5" /></svg>
+);
 export const UploadIcon = (p) => (
   <svg {...base} {...p}><path d="M12 16V4M7 9l5-5 5 5M4 20h16" /></svg>
 );

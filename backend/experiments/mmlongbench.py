@@ -46,6 +46,29 @@ def _download(url, target):
     return target
 
 
+def fetch_documents(dataset_path, log=print):
+    """Download the PDFs listed in an existing dataset file and check that each is a
+    PDF with the recorded number of pages. The dataset file is never changed
+    (`prepare` would select questions again). Returns True if all are available."""
+    from backend.experiments.datasets import resolve_path
+
+    documents = json.loads(Path(dataset_path).read_text(encoding="utf-8"))["documents"]
+    ok = True
+    for number, document in enumerate(documents, start=1):
+        target, name = Path(resolve_path(document["file"])), document["doc_id"]
+        try:
+            _download(f"{REPO}/documents/{urllib.request.quote(name)}", target)
+            with fitz.open(target) as handle:
+                if not handle.is_pdf or len(handle) != document["pages"]:
+                    raise ValueError(f"expected a PDF with {document['pages']} pages")
+            log(f"[fetch] {number}/{len(documents)} {name}: {document['pages']} pages, "
+                f"{target.stat().st_size / 1e6:.1f} MB")
+        except Exception as error:
+            ok = False
+            log(f"[fetch] {number}/{len(documents)} {name}: FAILED ({type(error).__name__}: {error})")
+    return ok
+
+
 def _parse_list(value):
     if isinstance(value, list):
         return value

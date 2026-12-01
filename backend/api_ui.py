@@ -1,14 +1,15 @@
 """API endpoints for the React UI (mounted by backend/api.py).
 
-  POST   /ask/stream                 NDJSON stream: retrieval -> token* -> done
+  POST   /ask/stream                 NDJSON stream: retrieval -> token* -> done (or blocked)
   POST   /documents                  upload + start an ingestion job
   GET    /jobs, /jobs/{id}           ingestion job progress
   GET    /documents                  library with statistics
   GET    /documents/{id}             one document
   GET    /documents/{id}/outline     headings, tables, figures
-  GET    /documents/{id}/pdf         the PDF file
+  GET    /documents/{id}/safety      passages hidden or marked for review by the scanner
+  GET    /documents/{id}/pdf         the source file (PDF, DOCX, ...)
   DELETE /documents/{id}             remove from PostgreSQL + FAISS
-  POST   /documents/{id}/reindex     remove + re-ingest (job)
+  POST   /documents/{id}/reindex     read again, then replace the stored copy (job)
   GET    /config, /status            configuration and model warm-up state
   GET    /eval/runs                  experiment runs with reports
   GET    /eval/runs/{name}           summary + manifest + subset stats
@@ -26,7 +27,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy import func
 
@@ -86,92 +87,32 @@ def get_config():
 
 
 # --- Serialisation helpers ----------------------------------------------------------------
-
-_METADATA_KEYS = ("title", "caption", "description", "ocr_text", "table", "headers", "bbox", "labels",
-                  "section_path", "context_before", "context_after", "row_index", "table_title")
-
-
-def evidence_json(item):
-    chunk = item["chunk"]
-    metadata = chunk.metadata_json or {}
-    return {
-        "number": item["number"],
-        "chunk": {"chunk_id": chunk.chunk_id, "document_id": chunk.document_id, "filename": chunk.filename,
-                  "source_file": chunk.source_file, "page_number": chunk.page_number,
-                  "chunk_type": chunk.chunk_type, "section": chunk.section_path, "image_path": chunk.image_path,
-                  "metadata": {k: metadata.get(k) for k in _METADATA_KEYS if metadata.get(k) is not None}},
-        "content": item["retrieved_content"],
-        "score": item.get("score"), "rerank_score": item.get("rerank_score"),
-        "retrieval_sources": item.get("retrieval_sources"), "relation": item.get("relation"),
-        "expanded_from": item.get("expanded_from"), "matched_rows": item.get("matched_rows", []),
-        "element_content": chunk.content,
-        "block_members": item.get("block_members") or [],
-        "region": item.get("region"),
-        "citation": item.get("citation"),
-    }
-
-
-def pipeline_summary(diagnostics):
-    """Compact funnel for the UI's pipeline tab."""
-    trace = diagnostics.get("trace", {})
-    decisions = (trace.get("selection") or {}).get("decisions", [])
-    dropped = {}
-    for d in decisions:
-        if d["decision"] == "dropped":
-            dropped[d["reason"]] = dropped.get(d["reason"], 0) + 1
-    return {
-        "channels": {name: len(hits) for name, hits in (trace.get("channels") or {}).items()},
-        "fused": len((trace.get("fusion") or {}).get("ranking", [])),
-        "reranked": len((trace.get("rerank") or {}).get("scores", [])),
-        "promoted": len(trace.get("promotions") or []),
-        "expanded": len((trace.get("expansion") or {}).get("added", [])),
-        "regions": len((trace.get("structural_relevance") or {}).get("regions", [])),
-        "blocks": sum(1 for b in trace.get("blocks") or [] if len(b.get("members") or []) > 1),
-        "gate": trace.get("gate"),
-        "layout_pages": (trace.get("layout") or {}).get("pages"),
-        "selected": len(trace.get("final_evidence") or []),
-        "dropped_reasons": dropped,
-        "timings": diagnostics.get("timings", {}),
-        "warnings": diagnostics.get("warnings", []),
-        "analysis": trace.get("analysis"),
-    }
+# Kept here for compatibility; the implementations live in backend/pipeline.py.
+from backend.pipeline import evidence_json, pipeline_summary  # noqa: E402,F401
 
 
 # --- Ask (streaming) ----------------------------------------------------------------------
 
 @router.post("/ask/stream")
-def ask_stream(body: dict):
-    from backend.llm import stream_grounded_answer
-    from backend.retrieval import RetrievalError, retrieve
+def ask_stream(body: dict, request: Request):
+    """NDJSON stream through the full pipeline (guardrails, cache, routing, grounding, logging)."""
+    from backend.pipeline import run
 
     query = (body.get("query") or "").strip()
     if not query:
         raise HTTPException(status_code=400, detail="query is required")
     document_ids = body.get("document_ids") or None
     source_files = body.get("source_files") or None
+    client = getattr(request.state, "client", None)
 
     def events():
-        started = time.time()
         try:
-            result = retrieve(query, source_files=source_files, document_ids=document_ids)
-        except RetrievalError as error:
-            yield json.dumps({"type": "error", "message": str(error)}) + "\n"
-            return
-        evidence = result["evidence"]
-        yield json.dumps({"type": "retrieval", "evidence": [evidence_json(e) for e in evidence],
-                          "insufficient_evidence": result["insufficient_evidence"],
-                          "pipeline": pipeline_summary(result["diagnostics"]),
-                          "trace": result["diagnostics"].get("trace")}, default=str) + "\n"
-        for kind, payload in stream_grounded_answer(query, evidence):
-            if kind == "token":
-                yield json.dumps({"type": "token", "text": payload}) + "\n"
-            else:
-                timings = dict(result["diagnostics"]["timings"], **payload["timings"],
-                               total=round(time.time() - started, 3))
-                yield json.dumps({"type": "done", "answer": payload["answer"],
-                                  "short_answer": payload.get("short_answer"), "citations": payload["citations"],
-                                  "insufficient_evidence": payload["insufficient_evidence"],
-                                  "error": payload.get("error"), "timings": timings}, default=str) + "\n"
+            for event in run(query, document_ids=document_ids, source_files=source_files, endpoint="ask/stream",
+                             client=client, use_cache=body.get("use_cache", True)):
+                yield json.dumps(event, default=str) + "\n"
+        except Exception as error:
+            logger.error("Pipeline failed:\n%s", traceback.format_exc())
+            yield json.dumps({"type": "error", "message": f"{type(error).__name__}: {error}"}) + "\n"
 
     return StreamingResponse(events(), media_type="application/x-ndjson")
 
@@ -213,11 +154,15 @@ def _submit(filename, work):
 
 @router.post("/documents")
 async def upload_document(file: UploadFile = File(...), ocr_mode: str = Form("Auto Detect")):
-    from backend.ingestion import ingest_document, persist_upload
+    from backend.ingestion import SUPPORTED_EXTENSIONS, ingest_document, persist_upload, supported_upload
+    from backend.security import check_upload_size
 
-    if not (file.filename or "").lower().endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="Only PDF files are supported.")
-    path = persist_upload(await file.read(), file.filename)
+    if not supported_upload(file.filename):
+        raise HTTPException(status_code=400, detail="Unsupported file type. Supported: "
+                                                    + ", ".join(sorted(SUPPORTED_EXTENSIONS)))
+    data = await file.read()
+    check_upload_size(data)
+    path = persist_upload(data, file.filename)
     return _submit(path.name, lambda progress: ingest_document(str(path), ocr_mode=ocr_mode, progress=progress))
 
 
@@ -244,12 +189,23 @@ def _document_or_404(session, document_id):
     return document
 
 
+def _page_check(document, metadata):
+    """"complete" or "incomplete" for checked PDFs, "unchecked" for PDFs stored before
+    pages were checked, None for other formats unless only part of the file was read."""
+    if document.status == "incomplete" or metadata.get("failed_pages"):
+        return "incomplete"
+    if not document.filename.lower().endswith(".pdf"):
+        return None
+    return "complete" if metadata.get("pages_checked") else "unchecked"
+
+
 def _document_json(document, counts):
     metadata = document.metadata_json or {}
     return {"document_id": document.document_id, "filename": document.filename, "status": document.status,
             "created_at": document.created_at, "file_exists": os.path.exists(document.file_path),
             "page_count": metadata.get("page_count"), "element_counts": counts,
             "relationship_count": metadata.get("relationship_count"), "ocr": metadata.get("ocr"),
+            "page_check": _page_check(document, metadata),
             "failed_pages": metadata.get("failed_pages"), "warnings": metadata.get("parse_errors", [])}
 
 
@@ -312,6 +268,30 @@ def document_outline(document_id: str):
         session.close()
 
 
+@router.get("/documents/{document_id}/safety")
+def document_safety(document_id: str):
+    """Passages the scanner keeps from the answer model, and those marked for review."""
+    from backend.guardrails import chunk_action
+    from backend.models import Chunk, SessionLocal
+
+    session = SessionLocal()
+    try:
+        document = _document_or_404(session, document_id)
+        found = {"hide": [], "review": []}
+        for row in session.query(Chunk).filter(Chunk.document_id == document_id).order_by(Chunk.chunk_index):
+            metadata = row.metadata_json or {}
+            action = chunk_action(metadata, row.content)
+            if action != "keep":
+                found[action].append({"chunk_id": row.chunk_id, "page": row.page_number, "type": row.chunk_type,
+                                      "text": (row.content or "")[:500], "score": metadata.get("injection_score"),
+                                      "part": bool(metadata.get("injection_part"))})
+        return {"hidden": found["hide"], "review": found["review"],
+                "scanned": (document.metadata_json or {}).get("safety_scan") is not None
+                or "flagged_elements" in (document.metadata_json or {}), "enabled": config.GUARDRAILS_ENABLED}
+    finally:
+        session.close()
+
+
 @router.get("/documents/{document_id}/pdf")
 def document_pdf(document_id: str):
     from backend.models import SessionLocal
@@ -323,8 +303,11 @@ def document_pdf(document_id: str):
     finally:
         session.close()
     if not os.path.exists(path):
-        raise HTTPException(status_code=404, detail=f"Source file missing: {path}")
-    return FileResponse(path, media_type="application/pdf", filename=os.path.basename(path))
+        raise HTTPException(status_code=404, detail="Source file missing.")
+    import mimetypes
+
+    media_type = mimetypes.guess_type(path)[0] or "application/octet-stream"
+    return FileResponse(path, media_type=media_type, filename=os.path.basename(path))
 
 
 @router.delete("/documents/{document_id}")
@@ -339,13 +322,15 @@ def delete_document(document_id: str):
     finally:
         session.close()
     chunks, vectors = remove_document(document_id)
+    from backend import cache
+
+    cache.invalidate(f"removed {document_id}")
     return {"status": "removed", "filename": filename, "chunks": chunks, "vectors": vectors}
 
 
 @router.post("/documents/{document_id}/reindex")
 def reindex_document(document_id: str, body: dict = None):
     from backend.ingestion import ingest_document
-    from backend.manage import remove_document
     from backend.models import SessionLocal
 
     session = SessionLocal()
@@ -358,11 +343,10 @@ def reindex_document(document_id: str, body: dict = None):
         raise HTTPException(status_code=404, detail="Source file missing; cannot reindex.")
     ocr_mode = (body or {}).get("ocr_mode", "Auto Detect")
 
-    def work(progress):
-        remove_document(document_id)
-        return ingest_document(path, ocr_mode=ocr_mode, progress=progress)
-
-    return _submit(filename, work)
+    # The stored copy stays in use until the new one is read and checked. A successful
+    # ingestion clears the answer cache itself.
+    return _submit(filename, lambda progress: ingest_document(path, ocr_mode=ocr_mode, progress=progress,
+                                                              replace_document_id=document_id))
 
 
 # --- Evaluation runs --------------------------------------------------------------------

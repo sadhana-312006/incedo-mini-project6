@@ -1,0 +1,240 @@
+{
+  "documents": {
+    "3276a5b991c49cf5f9a4af0f7d6fce67.pdf": {
+      "status": "ingested",
+      "filename": "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+      "document_id": "doc_03708bc596d91f8d",
+      "error": null,
+      "page_count": 16,
+      "element_counts": {
+        "SectionHeaderItem": 16,
+        "TextItem": 27,
+        "ListItem": 23,
+        "PictureItem": 3,
+        "CaptionItem": 2
+      },
+      "relationship_count": 1089,
+      "total_vectors": 71,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": true,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [
+          13,
+          14
+        ],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 644.44,
+        "flagged_elements": 0,
+        "elements": 71,
+        "embedding_seconds": 14.14,
+        "faiss_seconds": 0.14,
+        "total_seconds": 680.23
+      },
+      "wall_seconds": 680.2,
+      "seconds_per_page": 42.51
+    },
+    "PIP_Seniors-and-Tech-Use_040314.pdf": {
+      "status": "ingested",
+      "filename": "PIP_Seniors-and-Tech-Use_040314.pdf",
+      "document_id": "doc_11fc8671985f4a81",
+      "error": null,
+      "page_count": 27,
+      "element_counts": {
+        "TextItem": 99,
+        "SectionHeaderItem": 44,
+        "PictureItem": 9,
+        "ListItem": 3,
+        "CaptionItem": 3,
+        "TableItem": 8,
+        "TableRowItem": 148
+      },
+      "relationship_count": 3295,
+      "total_vectors": 385,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": false,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 139.66,
+        "flagged_elements": 0,
+        "elements": 314,
+        "embedding_seconds": 38.56,
+        "faiss_seconds": 0.54,
+        "total_seconds": 272.74
+      },
+      "wall_seconds": 272.7,
+      "seconds_per_page": 10.1
+    },
+    "PI_2018.11.19_algorithms_FINAL.pdf": {
+      "status": "ingested",
+      "filename": "PI_2018.11.19_algorithms_FINAL.pdf",
+      "document_id": "doc_4f8f9048760c3ef3",
+      "error": null,
+      "page_count": 30,
+      "element_counts": {
+        "TextItem": 89,
+        "PictureItem": 12,
+        "SectionHeaderItem": 39,
+        "ListItem": 20,
+        "TableItem": 2,
+        "TableRowItem": 8
+      },
+      "relationship_count": 3003,
+      "total_vectors": 555,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": false,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 160.57,
+        "flagged_elements": 0,
+        "elements": 170,
+        "embedding_seconds": 32.58,
+        "faiss_seconds": 0.57,
+        "total_seconds": 279.41
+      },
+      "wall_seconds": 279.4,
+      "seconds_per_page": 9.31
+    },
+    "PP_2019.01.17_Trump-economy_FINAL2.pdf": {
+      "status": "ingested",
+      "filename": "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+      "document_id": "doc_35450aabe044f8af",
+      "error": null,
+      "page_count": 28,
+      "element_counts": {
+        "TextItem": 126,
+        "SectionHeaderItem": 26,
+        "PictureItem": 22,
+        "ListItem": 1,
+        "CaptionItem": 1
+      },
+      "relationship_count": 3990,
+      "total_vectors": 731,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": false,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 276.03,
+        "flagged_elements": 2,
+        "elements": 176,
+        "embedding_seconds": 33.35,
+        "faiss_seconds": 0.78,
+        "total_seconds": 400.59
+      },
+      "wall_seconds": 400.6,
+      "seconds_per_page": 14.31
+    },
+    "a5879805d70c854ea4361e43a84e3bb2.pdf": {
+      "status": "ingested",
+      "filename": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+      "document_id": "doc_b49aac986f8b13cd",
+      "error": null,
+      "page_count": 15,
+      "element_counts": {
+        "SectionHeaderItem": 15,
+        "TextItem": 41,
+        "ListItem": 36,
+        "PictureItem": 15
+      },
+      "relationship_count": 2439,
+      "total_vectors": 838,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": false,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 239.99,
+        "flagged_elements": 2,
+        "elements": 107,
+        "embedding_seconds": 21.02,
+        "faiss_seconds": 0.36,
+        "total_seconds": 295.71
+      },
+      "wall_seconds": 295.7,
+      "seconds_per_page": 19.71
+    },
+    "f86d073b0d735ac873a65d906ba82758.pdf": {
+      "status": "ingested",
+      "filename": "f86d073b0d735ac873a65d906ba82758.pdf",
+      "document_id": "doc_712e7090d0c3e100",
+      "error": null,
+      "page_count": 20,
+      "element_counts": {
+        "SectionHeaderItem": 79,
+        "TextItem": 175,
+        "ListItem": 13,
+        "PictureItem": 29,
+        "TableItem": 26,
+        "TableRowItem": 173,
+        "CaptionItem": 5
+      },
+      "relationship_count": 8348,
+      "total_vectors": 1338,
+      "ocr": {
+        "mode": "Auto Detect",
+        "ocr_used": false,
+        "force_full_page_ocr": false,
+        "pages_needing_ocr": [],
+        "ocr_failed": false
+      },
+      "failed_pages": [],
+      "warnings": [],
+      "timings": {
+        "postgres_committed": true,
+        "faiss_persisted": true,
+        "parse_seconds": 458.86,
+        "flagged_elements": 3,
+        "elements": 500,
+        "embedding_seconds": 81.9,
+        "faiss_seconds": 2.03,
+        "total_seconds": 703.03
+      },
+      "wall_seconds": 703.0,
+      "seconds_per_page": 35.15
+    }
+  },
+  "totals": {
+    "documents": 6,
+    "ingested": 6,
+    "pages": 136,
+    "seconds": 2631.6,
+    "seconds_per_page": 19.35
+  }
+}

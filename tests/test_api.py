@@ -12,8 +12,9 @@ def client(ingested, monkeypatch):
     from backend import api, llm
 
     class FakeClient:
-        def chat(self, **_):
-            return {"message": {"content": "Error E-1047 means the impeller is blocked [1]."}}
+        def chat(self, stream=False, **_):
+            part = {"message": {"content": "Error E-1047 means the impeller is blocked [1]."}}
+            return iter([part]) if stream else part
 
     monkeypatch.setattr(llm, "get_client", lambda: FakeClient())
     monkeypatch.setattr(api, "run_evaluation", lambda *args, **kwargs: None)
@@ -59,13 +60,21 @@ def test_ask_stream_ndjson(client, pdfs, monkeypatch):
     response = client.post("/ask/stream", json={"query": "What does error E-1047 mean?",
                                                  "document_ids": [_manual_id(client)]})
     events = [json.loads(line) for line in response.text.splitlines() if line.strip()]
-    assert events[0]["type"] == "retrieval" and events[0]["evidence"]
-    assert events[0]["pipeline"]["selected"] == len(events[0]["evidence"])
-    assert "channels" in events[0]["trace"]
+    stages = [e["stage"] for e in events if e["type"] == "stage"]
+    assert stages[:3] == ["checking", "searching", "writing"]
+    retrieval = next(e for e in events if e["type"] == "retrieval")
+    assert retrieval["evidence"] and retrieval["pipeline"]["selected"] == len(retrieval["evidence"])
+    assert "channels" in retrieval["trace"]
     assert any(e["type"] == "token" for e in events)
+    answer = next(e for e in events if e["type"] == "answer")
+    assert answer["short_answer"] == "impeller blocked" and answer["citations"][0]["cited"]
+    kinds = [e["type"] for e in events]
+    assert kinds.index("answer") < kinds.index("done")
     done = events[-1]
     assert done["type"] == "done" and done["short_answer"] == "impeller blocked"
     assert done["citations"][0]["cited"] and "total" in done["timings"]
+    assert {"generation", "input_guard", "retrieval_total"} <= set(done["timings"])
+    assert done["models"]["generation"] and done["usage"]["evidence_items"] == len(retrieval["evidence"])
 
 
 def _manual_id(client):

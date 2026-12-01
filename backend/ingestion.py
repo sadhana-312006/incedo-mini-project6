@@ -1,4 +1,10 @@
-"""PDF ingestion: Docling -> structured elements -> PostgreSQL + FAISS.
+"""Document ingestion: Docling -> structured elements -> PostgreSQL + FAISS.
+
+PDFs go through the full pipeline below (OCR planning, batching, page
+recovery). Word, PowerPoint, HTML, Markdown, plain text, Excel and CSV files
+are converted by Docling's own format backends into the same element model;
+documents without pages are treated as one page, and spreadsheet rows become
+searchable table-row elements like PDF tables.
 
 Pipeline per document:
   1. sha256 identity, duplicate check (unchanged files are skipped)
@@ -89,6 +95,90 @@ def find_document_by_hash(session, file_hash):
     return session.query(Document).filter(Document.file_hash == file_hash).first()
 
 
+# --- Supported formats -----------------------------------------------------------
+
+SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".pptx", ".xlsx", ".html", ".htm", ".md", ".txt", ".csv"}
+
+
+def supported_upload(filename):
+    return Path(filename or "").suffix.lower() in SUPPORTED_EXTENSIONS
+
+
+def is_pdf(path):
+    return Path(path).suffix.lower() == ".pdf"
+
+
+_generic_converter = None
+
+
+def _get_generic_converter():
+    """Docling converter for non-PDF formats (no OCR or layout model needed)."""
+    global _generic_converter
+    if _generic_converter is None:
+        from docling.document_converter import DocumentConverter
+
+        _generic_converter = DocumentConverter()
+    return _generic_converter
+
+
+class FormatPlan:
+    """Same interface as OcrPlan for formats that need no OCR."""
+
+    mode = "n/a"
+    do_ocr = False
+    pages_needing_ocr = []
+    image_ocr = True
+
+    def __init__(self, path):
+        self.extension = Path(path).suffix.lower()
+        self.errors = []
+
+    def convert(self, path):
+        source = str(path)
+        if self.extension == ".txt":
+            # Docling has no plain-text backend; Markdown parsing keeps the paragraphs.
+            copy = _temp_path(Path(path).stem + ".md")
+            with open(path, encoding="utf-8", errors="replace") as handle:
+                text = handle.read()
+            with open(copy, "w", encoding="utf-8") as handle:
+                handle.write(text)
+            try:
+                return _get_generic_converter().convert(str(copy))
+            finally:
+                if os.path.exists(copy):
+                    os.remove(copy)
+        return _get_generic_converter().convert(source)
+
+    def describe(self):
+        return {"mode": "n/a", "ocr_used": False, "force_full_page_ocr": False, "pages_needing_ocr": [],
+                "ocr_failed": False, "format": self.extension.lstrip(".")}
+
+
+def validate_document(path):
+    """Basic checks for non-PDF uploads (PDFs use validate_pdf)."""
+    extension = Path(path).suffix.lower()
+    if extension not in SUPPORTED_EXTENSIONS:
+        raise IngestionError(f"Unsupported file type: {extension or 'none'}")
+    if os.path.getsize(path) == 0:
+        raise IngestionError("File is empty.")
+
+
+def parse_other(path, plan, image_stem):
+    """Parse a non-PDF document into elements; pages default to 1."""
+    builder = ElementBuilder(image_stem, run_image_ocr=plan.image_ocr)
+    builder.last_page = 1
+    try:
+        result = plan.convert(path)
+    except Exception as error:
+        raise IngestionError(f"Could not parse {Path(path).suffix} file: {error}") from error
+    builder.add_docling_document(result.document, page_offset=0)
+    builder.conversion_errors = conversion_problems(result)
+    builder.errors.extend(builder.conversion_errors)
+    del result
+    gc.collect()
+    return builder
+
+
 # --- PDF helpers (batching & OCR detection) ----------------------------------
 
 def validate_pdf(pdf_path):
@@ -129,41 +219,95 @@ def _temp_path(name):
     return TEMP_BATCH_DIR / f"{uuid.uuid4().hex[:8]}_{name}"
 
 
-def split_pdf_into_batches(pdf_path, batch_size=None):
-    batch_size = batch_size or config.BATCH_SIZE_PAGES
-    batch_files = []
-    with fitz.open(pdf_path) as pdf:
-        total_pages = len(pdf)
-        for start in range(0, total_pages, batch_size):
-            end = min(start + batch_size, total_pages)
-            with fitz.open() as batch_pdf:
-                batch_pdf.insert_pdf(pdf, from_page=start, to_page=end - 1)
-                batch_path = _temp_path(f"batch_{start}_to_{end}.pdf")
-                batch_pdf.save(str(batch_path))
-            batch_files.append((batch_path, start))
-    return batch_files
-
-
-def create_single_page_pdf(original_pdf, page_number):
+def create_page_range_pdf(original_pdf, first, last):
+    """Copy pages first..last (0-based, inclusive) into a temporary PDF."""
     with fitz.open(original_pdf) as pdf, fitz.open() as mini:
-        mini.insert_pdf(pdf, from_page=page_number, to_page=page_number)
-        output = _temp_path(f"page_{page_number + 1}.pdf")
+        mini.insert_pdf(pdf, from_page=first, to_page=last)
+        output = _temp_path(f"pages_{first + 1}_to_{last + 1}.pdf")
         mini.save(str(output))
     return str(output)
 
 
+def create_single_page_pdf(original_pdf, page_number):
+    return create_page_range_pdf(original_pdf, page_number, page_number)
+
+
+def pages_with_content(pdf_path, min_chars=20):
+    """Pages (1-based) that must produce something: they have text, images or drawings."""
+    pages = set()
+    with fitz.open(pdf_path) as pdf:
+        for number, page in enumerate(pdf, start=1):
+            if len(page.get_text("text").strip()) >= min_chars or page.get_images(full=False) or page.get_drawings():
+                pages.add(number)
+    return pages
+
+
+def _item_pages(item):
+    """Every page an item is on: Docling joins a paragraph that continues on the next page."""
+    return {prov.page_no for prov in getattr(item, "prov", None) or []}
+
+
 def get_processed_pages(document):
     pages = set()
-    for element, _ in document.iterate_items():
-        prov = getattr(element, "prov", None)
-        if prov:
-            pages.add(prov[0].page_no)
+    for item, _ in document.iterate_items():
+        pages |= _item_pages(item)
     return pages
+
+
+def conversion_problems(result):
+    """Why a Docling result is incomplete; empty when it reports full success.
+
+    Docling doesn't raise when only some pages fail: it returns the pages it could read
+    with the status "partial_success"."""
+    status = getattr(result.status, "value", result.status)
+    if status == "success":
+        return []
+    messages = [e.error_message for e in getattr(result, "errors", None) or [] if e.error_message]
+    return messages or [f"Docling status: {status}"]
+
+
+def _is_memory_error(error):
+    text = str(error).lower()
+    return isinstance(error, MemoryError) or any(
+        sign in text for sign in ("bad_alloc", "bad allocation", "out of memory", "not enough memory", "can't allocate"))
 
 
 # --- Docling conversion --------------------------------------------------------
 
 _converters = {}
+
+
+_docling_models = {"path": None, "checked": False}
+
+
+def _docling_artifacts_path():
+    """Folder with Docling's layout/table models, downloaded once into a plain folder.
+
+    Docling otherwise downloads its models into the Hugging Face cache with several
+    threads at once. On Windows without Developer Mode, huggingface_hub can then try
+    to create a symlink before its own "are symlinks supported?" check has finished,
+    and the download fails with WinError 1314. A plain folder needs no symlinks.
+    Returns None (Docling's default behaviour) if the download is not possible."""
+    if _docling_models["checked"]:
+        return _docling_models["path"]
+    _docling_models["checked"] = True
+    folder = config.DOCLING_MODELS_DIR
+    try:
+        if not (folder.exists() and any(folder.iterdir())):
+            from docling.utils.model_downloader import download_models
+
+            logger.info("Downloading Docling models to %s (first run only)", folder)
+            download_models(output_dir=folder, progress=False)
+        _docling_models["path"] = folder
+    except Exception as error:
+        logger.warning("Could not prepare Docling models in %s (%s); using Docling defaults", folder, error)
+    return _docling_models["path"]
+
+
+def release_converters():
+    """Drop the loaded Docling PDF models to free memory; they load again when needed."""
+    _converters.clear()
+    gc.collect()
 
 
 def _get_converter(do_ocr, force_full_page_ocr):
@@ -179,6 +323,9 @@ def _get_converter(do_ocr, force_full_page_ocr):
         options.images_scale = 2
         options.do_table_structure = True
         options.do_ocr = do_ocr
+        artifacts = _docling_artifacts_path()
+        if artifacts is not None:
+            options.artifacts_path = str(artifacts)
         if do_ocr and force_full_page_ocr:
             options.ocr_options.force_full_page_ocr = True
         _converters[key] = DocumentConverter(
@@ -213,6 +360,8 @@ class OcrPlan:
             try:
                 return _get_converter(True, self.force_full_page).convert(str(path))
             except Exception as error:
+                if _is_memory_error(error):
+                    raise      # not an OCR fault: the pages are retried, still with OCR
                 self.ocr_failed = True
                 self.errors.append(f"OCR conversion failed: {error}")
                 logger.warning("OCR conversion failed for %s (%s); retrying without OCR", path, error)
@@ -295,6 +444,8 @@ class ElementBuilder:
         self.pending_figure_caption = None
         self.last_picture = None
         self.last_page = None
+        self.read_pages = set()        # pages that gave at least one stored element
+        self.conversion_errors = []    # set when a non-PDF file was only partly read
         self.errors = []
 
     # element construction
@@ -349,7 +500,7 @@ class ElementBuilder:
             for caption in getattr(item, "captions", None) or []:
                 caption_owner[str(caption.cref)] = ref
             if type(item).__name__ == "ListItem" and getattr(item, "parent", None):
-                list_groups[str(item.parent.cref)].append(item)
+                list_groups[self._list_key(item)].append(item)
 
         done_lists = set()
         for item, _ in items:
@@ -357,6 +508,7 @@ class ElementBuilder:
             if str(item.self_ref) in caption_owner:
                 continue  # emitted together with its table/picture
             page, bbox = self._location(item, document, page_offset)
+            count = len(self.elements)
             try:
                 if kind in ("TitleItem", "SectionHeaderItem"):
                     self._heading(item, kind, page, bbox)
@@ -376,6 +528,9 @@ class ElementBuilder:
                         self._new(m.CODE, content, page, bbox)
                 elif hasattr(item, "text"):
                     self._text(item, page, bbox)
+                # Text can also be added to an existing element (a list, a table title).
+                if len(self.elements) > count or (getattr(item, "text", None) or "").strip():
+                    self.read_pages |= {p + page_offset for p in _item_pages(item)}
             except Exception as error:
                 message = f"{kind} on page {page}: {error}"
                 logger.warning("Skipping element: %s", message)
@@ -454,12 +609,20 @@ class ElementBuilder:
             owner["content"] = owner["content"].replace("IMAGE CAPTION: \n", f"IMAGE CAPTION: {text}\n", 1)
         return caption
 
-    def _list(self, item, list_groups, done_lists, page, bbox):
+    @staticmethod
+    def _list_key(item):
+        """A list and the page: one list can run over many pages, and each page's bullets
+        are stored on their own page so that citations open the right one."""
         parent = str(item.parent.cref) if getattr(item, "parent", None) else str(item.self_ref)
-        if parent in done_lists:
+        prov = getattr(item, "prov", None)
+        return parent, prov[0].page_no if prov else None
+
+    def _list(self, item, list_groups, done_lists, page, bbox):
+        key = self._list_key(item)
+        if key in done_lists:
             return
-        done_lists.add(parent)
-        group = list_groups.get(parent) or [item]
+        done_lists.add(key)
+        parent, group = key[0], list_groups.get(key) or [item]
         lines = [f"• {(entry.text or '').strip()}" for entry in group if (entry.text or "").strip()]
         chunks, current = [], []
         for line in lines:
@@ -669,62 +832,129 @@ def _record_run(run_id=None, **fields):
         session.close()
 
 
-def _choose_prefix(session, filename, file_hash):
+def _choose_prefix(session, filename, file_hash, replacing=None):
+    if replacing:
+        # New ids: after a crash between the database commit and the index swap, the old
+        # vectors must not point to the new text. `manage check` finds the mismatch instead.
+        return f"{filename}_{file_hash[:8]}_{uuid.uuid4().hex[:6]}"
     prefix = filename
     clash = session.query(Chunk.id).filter(Chunk.chunk_id.startswith(f"{prefix}_chunk_", autoescape=True)).first()
     return f"{filename}_{file_hash[:8]}" if clash else prefix
 
 
-def parse_pdf(pdf_path, total_pages, plan, image_stem):
-    builder = ElementBuilder(image_stem, run_image_ocr=plan.image_ocr)
-    failed_pages = []
-    if total_pages < config.BATCH_PAGE_THRESHOLD:
-        result = plan.convert(pdf_path)
-        builder.add_docling_document(result.document, page_offset=0)
-        del result
+def delete_document_rows(session, document_id):
+    """Delete a document's rows without committing. Returns its chunk ids."""
+    chunk_ids = [row[0] for row in session.query(Chunk.chunk_id).filter(Chunk.document_id == document_id)]
+    session.query(Relationship).filter(
+        Relationship.source_element_id.in_(chunk_ids) | Relationship.target_element_id.in_(chunk_ids)
+    ).delete(synchronize_session=False)
+    session.query(Chunk).filter(Chunk.document_id == document_id).delete(synchronize_session=False)
+    session.query(Document).filter(Document.document_id == document_id).delete(synchronize_session=False)
+    return chunk_ids
+
+
+def _page_list(pages, limit=20):
+    return ", ".join(map(str, pages[:limit])) + (f" and {len(pages) - limit} more" if len(pages) > limit else "")
+
+
+def _check_replacement(old_metadata, failed_pages, conversion_errors):
+    """Refuse to replace a stored document with a copy that is missing more of it."""
+    new = sorted(set(failed_pages) - set((old_metadata or {}).get("failed_pages") or []))
+    if new:
+        raise IngestionError(f"{'Page' if len(new) == 1 else 'Pages'} {_page_list(new)} could not be read, so the stored copy was kept unchanged. "
+                             "Close other programs to free memory, then reindex again.")
+    if conversion_errors:
+        raise IngestionError("Only part of the file could be read, so the stored copy was kept unchanged.")
+
+
+def _read_pages(plan, path, expected):
+    """Convert one file. Returns (Docling result or None, problem or None); there is a
+    problem unless Docling reports full success and every expected page has content."""
+    try:
+        result = plan.convert(path)
+    except Exception as error:
+        return None, str(error) or type(error).__name__
+    problems = conversion_problems(result)
+    if problems:
+        return result, "; ".join(problems)
+    missing = sorted(set(expected) - get_processed_pages(result.document))
+    return result, f"nothing found on {len(missing)} page(s)" if missing else None
+
+
+def _read_single_page(pdf_path, page, plan, builder, expected):
+    """Read one page (1-based) on its own, trying twice. Returns the problem, or None."""
+    page_pdf = create_single_page_pdf(pdf_path, page - 1)
+    try:
+        result = problem = None
+        for attempt in (1, 2):
+            if attempt == 2:
+                result = None
+                release_converters()      # frees the memory Docling holds before the last try
+            result, problem = _read_pages(plan, page_pdf, {1} if expected else set())
+            # A clean read that found nothing would find nothing again.
+            if problem is None or (result is not None and not conversion_problems(result)):
+                break
+        if result is not None:
+            builder.add_docling_document(result.document, page - 1)
+        return problem
+    finally:
+        result = None
         gc.collect()
-        return builder, failed_pages
+        if os.path.exists(page_pdf):
+            os.remove(page_pdf)
 
-    logger.info("Large PDF (%d pages): batch ingestion, %d pages per batch", total_pages, config.BATCH_SIZE_PAGES)
-    for batch_path, page_offset in split_pdf_into_batches(pdf_path):
+
+def parse_pdf(pdf_path, total_pages, plan, image_stem):
+    """Read a PDF in small groups of pages. Returns (builder, failed page numbers).
+
+    Docling's memory use grows with the pages read in one go. When memory runs out
+    (std::bad_alloc) it skips the remaining pages and still returns a result, so every
+    group must report full success and have content on every page that has any.
+    Otherwise nothing from the group is used and its pages are read one at a time."""
+    builder = ElementBuilder(image_stem, run_image_ocr=plan.image_ocr)
+    expected = pages_with_content(pdf_path)
+    size = max(1, config.BATCH_SIZE_PAGES)
+    failed = {}
+    logger.info("Reading %d pages, up to %d at a time", total_pages, size)
+    for start in range(0, total_pages, size):
+        pages = range(start + 1, min(start + size, total_pages) + 1)
+        whole = len(pages) == total_pages
+        group_pdf = pdf_path if whole else create_page_range_pdf(pdf_path, start, pages[-1] - 1)
+        result = None
         try:
-            result = plan.convert(batch_path)
-            processed = get_processed_pages(result.document)
-            builder.add_docling_document(result.document, page_offset)
-            batch_pages = min(config.BATCH_SIZE_PAGES, total_pages - page_offset)
-            missing = sorted(set(range(1, batch_pages + 1)) - processed)
-            del result
-            gc.collect()
-            for page in missing:
-                absolute_page = page_offset + page - 1
-                retry_pdf = create_single_page_pdf(pdf_path, absolute_page)
-                try:
-                    retry = plan.convert(retry_pdf)
-                    if get_processed_pages(retry.document):
-                        builder.add_docling_document(retry.document, absolute_page)
-                        logger.info("Recovered page %d", absolute_page + 1)
-                    else:
-                        failed_pages.append(absolute_page + 1)
-                    del retry
-                except Exception as error:
-                    logger.warning("Retry failed for page %d: %s", absolute_page + 1, error)
-                    failed_pages.append(absolute_page + 1)
-                finally:
-                    if os.path.exists(retry_pdf):
-                        os.remove(retry_pdf)
-        except Exception as error:
-            logger.error("Batch starting at page %d failed: %s", page_offset + 1, error)
-            failed_pages.extend(range(page_offset + 1, min(page_offset + config.BATCH_SIZE_PAGES, total_pages) + 1))
+            result, problem = _read_pages(plan, group_pdf, {p - start for p in pages if p in expected})
+            if problem is None:
+                builder.add_docling_document(result.document, start)
         finally:
-            if os.path.exists(batch_path):
-                os.remove(batch_path)
-    return builder, sorted(set(failed_pages))
+            result = None
+            gc.collect()
+            if not whole and os.path.exists(group_pdf):
+                os.remove(group_pdf)
+        if problem is None:
+            continue
+        logger.warning("Pages %d-%d: %s; reading them one at a time", pages[0], pages[-1], problem[:300])
+        for page in pages:
+            page_problem = _read_single_page(pdf_path, page, plan, builder, page in expected)
+            if page_problem:
+                failed[page] = page_problem
+    # Last check, on what will actually be stored.
+    for page in sorted(expected - builder.read_pages - set(failed)):
+        failed[page] = "nothing from this page could be stored"
+    for page, problem in sorted(failed.items()):
+        logger.error("Page %d of %s could not be read fully: %s", page, pdf_path, problem[:300])
+        builder.errors.append(f"page {page}: {problem[:300]}")
+    return builder, sorted(failed)
 
 
-def ingest_document(pdf_path, ocr_mode="Auto Detect", progress=None):
-    """Ingest one PDF. Returns a result dict with "status" in
+def ingest_document(pdf_path, ocr_mode="Auto Detect", progress=None, replace_document_id=None):
+    """Ingest one document. Returns a result dict with "status" in
     {"ingested", "duplicate", "failed"}. Unexpected errors are recorded in
-    ingestion_runs and re-raised.
+    ingestion_runs and re-raised. Pages that could not be read are listed in
+    "failed_pages", and the document's own status is then "incomplete".
+
+    replace_document_id: reindex this document. The stored copy stays in use until
+    the new one has been read and checked; they are then swapped in one step. The
+    reindex fails, and nothing changes, if the new copy is missing more pages.
 
     progress: optional callable(stage, info_dict) called at each stage
     (hashing, checking, parsing, structuring, embedding, saving, done)."""
@@ -759,30 +989,63 @@ def ingest_document(pdf_path, ocr_mode="Auto Detect", progress=None):
         session = SessionLocal()
         try:
             existing = find_document_by_hash(session, file_hash)
-            if existing:
+            if existing and existing.document_id != replace_document_id:
                 document_id = existing.document_id
                 logger.info("Duplicate: %s already ingested as %s (%s)", filename, existing.document_id, existing.filename)
                 return finish("duplicate", message=f"Already ingested as {existing.filename}",
                               existing_filename=existing.filename)
-            prefix = _choose_prefix(session, filename, file_hash)
+            prefix = _choose_prefix(session, filename, file_hash, replace_document_id)
         finally:
             session.close()
 
-        total_pages = validate_pdf(pdf_path)
-        plan = OcrPlan(ocr_mode, pdf_path)
-        logger.info("Pages=%d OCR mode=%s ocr=%s pages_needing_ocr=%s", total_pages, plan.mode, plan.do_ocr,
-                    plan.pages_needing_ocr[:20])
-
-        report("parsing", pages=total_pages, ocr=plan.describe())
-        parse_start = time.time()
-        builder, failed_pages = parse_pdf(pdf_path, total_pages, plan, image_stem=f"{Path(filename).stem}_{file_hash[:8]}")
+        image_stem = f"{Path(filename).stem}_{file_hash[:8]}"
+        if replace_document_id:      # never overwrite images the stored copy still uses
+            image_stem += f"_{uuid.uuid4().hex[:6]}"
+        if is_pdf(pdf_path):
+            total_pages = validate_pdf(pdf_path)
+            plan = OcrPlan(ocr_mode, pdf_path)
+            logger.info("Pages=%d OCR mode=%s ocr=%s pages_needing_ocr=%s", total_pages, plan.mode, plan.do_ocr,
+                        plan.pages_needing_ocr[:20])
+            report("parsing", pages=total_pages, ocr=plan.describe())
+            parse_start = time.time()
+            builder, failed_pages = parse_pdf(pdf_path, total_pages, plan, image_stem=image_stem)
+        else:
+            validate_document(pdf_path)
+            plan = FormatPlan(pdf_path)
+            report("parsing", pages=None, ocr=plan.describe())
+            parse_start = time.time()
+            builder, failed_pages = parse_other(pdf_path, plan, image_stem), []
+            pages = [e.get("page_number") for e in builder.elements if e.get("page_number")]
+            total_pages = max(pages) if pages else 1
         stages["parse_seconds"] = round(time.time() - parse_start, 2)
         if not builder.elements:
             hint = " The PDF appears to be scanned; enable OCR." if plan.pages_needing_ocr and not plan.do_ocr else ""
+            if any(_is_memory_error(e) for e in builder.errors):
+                hint = " The computer ran out of memory; close other programs and try again."
             raise IngestionError(f"No extractable content found.{hint}")
+        stages["failed_pages"] = failed_pages
+        incomplete = bool(failed_pages or builder.conversion_errors)
+        if replace_document_id:      # fail early; checked again under the lock before saving
+            session = SessionLocal()
+            try:
+                old = session.query(Document).filter_by(document_id=replace_document_id).first()
+                if old is not None:
+                    _check_replacement(old.metadata_json, failed_pages, builder.conversion_errors)
+            finally:
+                session.close()
 
         report("structuring", parse_seconds=stages["parse_seconds"])
         elements = builder.finalize(prefix, document_id, pdf_path)
+        file_format = Path(pdf_path).suffix.lower().lstrip(".")
+        if file_format != "pdf":
+            for element in elements:
+                element["metadata"]["format"] = file_format
+        try:
+            from backend.guardrails import scan_elements
+
+            stages["safety_scan"] = scan_elements(elements)
+        except Exception as error:   # the scan must never block ingestion
+            logger.warning("Injection scan skipped: %s", error)
         edges = build_relationships(elements) + build_spatial_relationships(elements)
         counts = Counter(e["chunk_type"] for e in elements)
         stages["elements"] = len(elements)
@@ -799,9 +1062,12 @@ def ingest_document(pdf_path, ocr_mode="Auto Detect", progress=None):
             "relationship_count": len(edges),
             "ocr": plan.describe(),
             "failed_pages": failed_pages,
+            "pages_checked": file_format == "pdf",      # absent: stored before pages were checked
             "parse_errors": (plan.errors + builder.errors)[:50],
             "chunk_prefix": prefix,
             "embedding_model": config.EMBEDDING_MODEL,
+            "format": file_format,
+            "safety_scan": stages.get("safety_scan"),     # None: the scan did not run
         }
 
         report("saving", embedding_seconds=stages["embedding_seconds"])
@@ -809,10 +1075,20 @@ def ingest_document(pdf_path, ocr_mode="Auto Detect", progress=None):
         with vector_store.write_lock():
             session = SessionLocal()
             try:
-                if find_document_by_hash(session, file_hash):
+                existing = find_document_by_hash(session, file_hash)
+                if existing and existing.document_id != replace_document_id:
                     return finish("duplicate", message="Ingested concurrently by another process")
+                removed = []
+                if replace_document_id:
+                    old = session.query(Document).filter_by(document_id=replace_document_id).first()
+                    if old is None:
+                        raise IngestionError("The document was removed while it was being reindexed.")
+                    _check_replacement(old.metadata_json, failed_pages, builder.conversion_errors)
+                    session.expunge_all()
+                    removed = delete_document_rows(session, replace_document_id)
                 session.add(Document(document_id=document_id, filename=filename, file_path=pdf_path,
-                                     file_hash=file_hash, status="completed", metadata_json=metadata))
+                                     file_hash=file_hash, status="incomplete" if incomplete else "completed",
+                                     metadata_json=metadata))
                 session.flush()
                 session.add_all(
                     Chunk(chunk_id=e["chunk_id"], document_id=document_id, source_file=pdf_path,
@@ -834,7 +1110,7 @@ def ingest_document(pdf_path, ocr_mode="Auto Detect", progress=None):
                     session.commit()
                     stages["postgres_committed"] = True
 
-                total_vectors = vector_store.append_and_commit(vectors, chunk_ids, commit)
+                total_vectors = vector_store.append_and_commit(vectors, chunk_ids, commit, remove=removed)
                 stages["faiss_persisted"] = True
             except Exception:
                 session.rollback()
@@ -851,6 +1127,12 @@ def ingest_document(pdf_path, ocr_mode="Auto Detect", progress=None):
             counts[m.IMAGE], counts[m.CAPTION], len(edges), plan.describe()["ocr_used"],
             stages["embedding_seconds"], stages["faiss_seconds"], stages["total_seconds"],
         )
+        try:
+            from backend import cache
+
+            cache.invalidate(f"ingested {filename}")
+        except Exception as error:
+            logger.warning("Cache invalidation after ingestion failed: %s", error)
         report("done", total_seconds=stages["total_seconds"])
         return finish("ingested", page_count=total_pages, element_counts=dict(counts),
                       relationship_count=len(edges), total_vectors=total_vectors, ocr=plan.describe(),

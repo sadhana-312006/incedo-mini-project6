@@ -124,6 +124,18 @@ class RetrievalSettings:
     def v1(cls):
         return cls().replace(**V1_SETTINGS)
 
+    @classmethod
+    def live(cls):
+        """Settings of the live application, chosen by EVIDENCE_SELECTOR:
+        "review3" (default) or "v2". default() stays the frozen v2, because every
+        published baseline and ablation is defined relative to it."""
+        selector = config.EVIDENCE_SELECTOR
+        if selector == "review3":
+            return cls().replace(**REVIEW3_SETTINGS)
+        if selector == "v2":
+            return cls()
+        raise ValueError(f"EVIDENCE_SELECTOR must be 'review3' or 'v2', not {selector!r}")
+
     def replace(self, **changes):
         if "exclude_types" in changes:
             changes["exclude_types"] = frozenset(changes["exclude_types"])
@@ -140,6 +152,10 @@ class RetrievalSettings:
         return {f.name: getattr(self, f.name) if f.name != "exclude_types" else sorted(self.exclude_types)
                 for f in fields(self) if getattr(self, f.name) != getattr(default, f.name)}
 
+
+# The Review 3 evidence selector (F11 in docs/research/V2_DEVELOPMENT.md). Shared by the
+# live application and the StructRAG_review3 benchmark system, so they cannot drift apart.
+REVIEW3_SETTINGS = dict(selection="marginal", gain_version="review3", gain_threshold=0.0, sufficiency_stop=False)
 
 # StructRAG v1, as benchmarked in run mmlb_main (per-element floor, element
 # ranking, separate expansion items, up to 8 items, v1 prompt).

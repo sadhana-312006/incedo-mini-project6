@@ -233,9 +233,21 @@ def _write_meta(count):
     os.replace(tmp, config.INDEX_META_PATH)
 
 
-def append_and_commit(vectors, chunk_ids, commit):
+def _remove_from(store, chunk_ids):
+    """Remove chunk_ids from an in-memory store. Returns how many were in it."""
+    removed = {store.position_of[c] for c in chunk_ids if c in store.position_of}
+    if removed:
+        store.index.remove_ids(np.asarray(sorted(removed), dtype="int64"))
+        store.mapping = [c for p, c in enumerate(store.mapping) if p not in removed]
+        store.position_of = {c: p for p, c in enumerate(store.mapping)}
+    return len(removed)
+
+
+def append_and_commit(vectors, chunk_ids, commit, remove=()):
     """Append vectors for chunk_ids and persist, calling commit() (the
     PostgreSQL commit) only after the new FAISS/mapping files are staged.
+    Vectors of the chunk ids in remove are dropped in the same step, so a
+    reindexed document is never half replaced.
 
     Must be called while holding write_lock().
     """
@@ -246,11 +258,12 @@ def append_and_commit(vectors, chunk_ids, commit):
         raise VectorStoreError(f"vector dimension {vectors.shape[1]} != {config.EMBEDDING_DIMENSION}")
 
     store = load_from_disk()
+    before = store.count
+    _remove_from(store, remove)
     duplicates = [chunk_id for chunk_id in chunk_ids if chunk_id in store.position_of]
     if duplicates:
         raise VectorStoreError(f"{len(duplicates)} chunk ids already indexed, e.g. {duplicates[0]}")
 
-    before = store.count
     start = time.time()
     if len(vectors):
         store.index.add(vectors)
@@ -272,11 +285,7 @@ def append_and_commit(vectors, chunk_ids, commit):
 def remove_chunk_ids(chunk_ids, commit):
     """Remove vectors for chunk_ids (explicit admin action only)."""
     store = load_from_disk()
-    positions = [store.position_of[c] for c in chunk_ids if c in store.position_of]
-    if positions:
-        store.index.remove_ids(np.asarray(positions, dtype="int64"))
-        removed = set(positions)
-        store.mapping = [c for p, c in enumerate(store.mapping) if p not in removed]
+    removed = _remove_from(store, chunk_ids)
     index_tmp, mapping_tmp = _write_temp(store)
     try:
         commit()
@@ -287,7 +296,7 @@ def remove_chunk_ids(chunk_ids, commit):
     os.replace(mapping_tmp, config.MAPPING_PATH)
     _write_meta(store.count)
     invalidate_cache()
-    return len(positions)
+    return removed
 
 
 def write_meta_for_existing():
@@ -306,6 +315,15 @@ def diagnose(session=None):
 
     index_exists = config.FAISS_INDEX_PATH.exists()
     mapping_exists = config.MAPPING_PATH.exists()
+    if not index_exists and not mapping_exists and session is not None:
+        # A new installation: the index files are created by the first ingestion.
+        from backend.models import Chunk
+
+        if session.query(Chunk.id).first() is None:
+            note = "not created yet: the first ingested document creates it"
+            add("faiss_index_exists", True, f"{config.FAISS_INDEX_PATH} ({note})")
+            add("mapping_exists", True, f"{config.MAPPING_PATH} ({note})")
+            return {"ok": True, "empty": True, "checks": checks}
     add("faiss_index_exists", index_exists, str(config.FAISS_INDEX_PATH))
     add("mapping_exists", mapping_exists, str(config.MAPPING_PATH))
     if not (index_exists and mapping_exists):

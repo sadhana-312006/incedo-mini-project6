@@ -34,7 +34,8 @@ export default function SystemPage({ status }) {
       <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))" }}>
         <div className="card">
           <div className="card-header"><h2>Index consistency</h2>
-            {health && <span className={`tag ${health.ok ? "good" : "bad"}`}>{health.ok ? "consistent" : "problems found"}</span>}</div>
+            {health && <span className={`tag ${health.empty ? "" : health.ok ? "good" : "bad"}`}>
+              {health.empty ? "empty: no documents yet" : health.ok ? "consistent" : "problems found"}</span>}</div>
           <div className="card-body stack">
             {!health ? <div className="status-line"><span className="spinner" /> Checking…</div> : health.checks.map((c) => (
               <div key={c.check} className="row" style={{ alignItems: "flex-start" }}>

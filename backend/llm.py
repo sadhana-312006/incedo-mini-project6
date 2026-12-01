@@ -28,6 +28,15 @@ NOT_ANSWERABLE = "Not answerable"
 _client = None
 
 
+# Text the hosted-API client adds around attached figure images (also shown in the app).
+IMAGE_NOTE = ("The images below are the figures of the numbered evidence blocks. "
+              "Read them when the block text is incomplete, and cite the block's number.")
+
+
+def image_caption(label):
+    return f"Figure image for evidence [{label}]:" if label is not None else "Figure image:"
+
+
 class OpenAICompatClient:
     """Hosted chat-completions API (Gemini, Groq, ...) behind the same
     chat() call and response shape as the Ollama client. Images attached to a
@@ -68,11 +77,9 @@ class OpenAICompatClient:
             return {"role": message["role"], "content": message["content"]}
         labels = message.get("image_labels") or [None] * len(images)
         parts = [{"type": "text", "text": message["content"]},
-                 {"type": "text", "text": "The images below are the figures of the numbered evidence blocks. "
-                                          "Read them when the block text is incomplete, and cite the block's number."}]
+                 {"type": "text", "text": IMAGE_NOTE}]
         for label, path in zip(labels, images):
-            caption = f"Figure image for evidence [{label}]:" if label is not None else "Figure image:"
-            parts += [{"type": "text", "text": caption}, image_part(path)]
+            parts += [{"type": "text", "text": image_caption(label)}, image_part(path)]
         return {"role": message["role"], "content": parts}
 
     def list(self):
@@ -229,24 +236,68 @@ def build_user_message_v3(question, context):
     )
 
 
-def build_messages(question, evidence, prompt_version="v1"):
+def _insert_before_cue(user, extra):
+    """Put an extra instruction just before the final reply cue ("ANSWER:" / "REPLY:")."""
+    cut = user.rstrip().rfind("\n\n")
+    if cut < 0:
+        return f"{user}\n\n{extra}"
+    return f"{user[:cut]}\n{extra}{user[cut:]}"
+
+
+def build_messages_from_context(question, context, prompt_version="v1", system_suffix=None):
+    """Messages for a prompt id from the registry (backend/prompts.py), without images.
+    v0-v3 produce exactly the prompts used in the experiments; question-type
+    prompts add their instruction blocks on top of their base prompt;
+    `system_suffix` (guardrail hardening) is appended to the system message."""
+    from backend import prompts
+
+    spec = prompts.TYPED.get(prompt_version)
+    base = spec.base if spec else prompt_version
+    if base in ("v3", "v3p"):
+        system, user = SYSTEM_PROMPT_V3, build_user_message_v3(question, context)
+    elif base == "v0":
+        # The original prompt had no system message.
+        system, user = None, build_user_message_v0(question, context)
+    else:
+        builder = build_user_message_v2 if base == "v2" else build_user_message
+        system, user = SYSTEM_PROMPT, builder(question, context)
+    if spec:
+        if spec.system_extra and system:
+            system = f"{system}\n{spec.system_extra}"
+        if spec.user_extra:
+            user = _insert_before_cue(user, spec.user_extra)
+    if system_suffix:
+        if system:
+            system = f"{system}\n\n{system_suffix}"
+        else:
+            user = f"{system_suffix}\n\n{user}"
+    messages = [{"role": "system", "content": system}] if system else []
+    messages.append({"role": "user", "content": user})
+    return messages
+
+
+def build_messages(question, evidence, prompt_version="v1", system_suffix=None):
     # "v3p" = prompt v3 with the plain evidence format.
     context = format_evidence(evidence, plain=prompt_version == "v3p")
-    if prompt_version in ("v3", "v3p"):
-        message = _attach_images({"role": "user", "content": build_user_message_v3(question, context)}, evidence)
-        return [{"role": "system", "content": SYSTEM_PROMPT_V3}, message], context
-    if prompt_version == "v0":
-        # The original prompt had no system message.
-        message = _attach_images({"role": "user", "content": build_user_message_v0(question, context)}, evidence)
-        return [message], context
-    builder = build_user_message_v2 if prompt_version == "v2" else build_user_message
-    message = _attach_images({"role": "user", "content": builder(question, context)}, evidence)
-    return [{"role": "system", "content": SYSTEM_PROMPT}, message], context
+    messages = build_messages_from_context(question, context, prompt_version, system_suffix)
+    _attach_images(messages[-1], evidence)
+    return messages, context
 
 
 def _options():
     return {"num_ctx": config.LLM_NUM_CTX, "temperature": config.LLM_TEMPERATURE,
             "num_predict": config.LLM_MAX_TOKENS}
+
+
+def request_options():
+    """The generation settings that the configured provider actually receives."""
+    options = _options()
+    if config.LLM_PROVIDER != "openai_compatible":
+        return options
+    sent = {"temperature": options["temperature"], "max_tokens": options["num_predict"]}
+    if config.LLM_REASONING_EFFORT:
+        sent["reasoning_effort"] = config.LLM_REASONING_EFFORT
+    return sent
 
 
 _MARKER = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
@@ -369,13 +420,13 @@ def _insufficient_result():
             "raw_output": "", "context": "", "prompt": None}
 
 
-def generate_grounded_answer(question, evidence, prompt_version=None):
+def generate_grounded_answer(question, evidence, prompt_version=None, system_suffix=None):
     """Return {"answer", "short_answer", "citations", "insufficient_evidence",
     "timings", "error", "raw_output", "context", "prompt"}."""
     if not evidence:
         return _insufficient_result()
 
-    messages, context = build_messages(question, evidence, prompt_version or config.PROMPT_VERSION)
+    messages, context = build_messages(question, evidence, prompt_version or config.PROMPT_VERSION, system_suffix)
     start = time.time()
     try:
         response = chat_with_retry(model=config.GENERATION_MODEL, messages=messages, options=_options())
@@ -394,16 +445,20 @@ def generate_grounded_answer(question, evidence, prompt_version=None):
     return result
 
 
-def stream_grounded_answer(question, evidence, prompt_version=None):
+def stream_grounded_answer(question, evidence, prompt_version=None, system_suffix=None, prepared=None):
     """Yield ("token", text) events while the model writes, then one
     ("done", result) event with the same fields as generate_grounded_answer.
 
     Output is held back until it can no longer be the insufficient-evidence
-    marker, so that marker is never shown to the user."""
+    marker, so that marker is never shown to the user.
+
+    prepared: (messages, context) from build_messages, when the caller has already
+    built them (the live pipeline shows exactly these messages to the user)."""
     if not evidence:
         yield ("done", _insufficient_result())
         return
-    messages, context = build_messages(question, evidence, prompt_version or config.PROMPT_VERSION)
+    messages, context = prepared or build_messages(question, evidence, prompt_version or config.PROMPT_VERSION,
+                                                   system_suffix)
     start = time.time()
     raw, released = "", False
     try:

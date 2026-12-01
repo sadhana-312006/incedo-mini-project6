@@ -31,5 +31,9 @@ python-dotenv==1.2.2
 
 # Evaluation / tests
 pandas==3.0.3
+matplotlib==3.11.2         # benchmark report figures
 openpyxl==3.1.5
 pytest==9.1.1
+
+# Optional: GUARD_PII_ENGINE=presidio needs
+#   presidio-analyzer and python -m spacy download en_core_web_lg

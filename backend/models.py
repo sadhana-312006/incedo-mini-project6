@@ -1,8 +1,8 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import (JSON, Column, DateTime, ForeignKey, Index, Integer,
-                        String, Text, UniqueConstraint, create_engine, inspect,
-                        text)
+from sqlalchemy import (JSON, Boolean, Column, DateTime, Float, ForeignKey,
+                        Index, Integer, LargeBinary, String, Text,
+                        UniqueConstraint, create_engine, inspect, text)
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 from backend import config
@@ -77,6 +77,72 @@ class IngestionRun(Base):
     error = Column(Text, nullable=True)
     started_at = Column(DateTime(timezone=True), default=utcnow)
     finished_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class QueryLog(Base):
+    """One row per question answered (or blocked) by the live API: the basis of
+    the monitoring page. The question is stored with personal data redacted."""
+
+    __tablename__ = "query_logs"
+    id = Column(Integer, primary_key=True)
+    request_id = Column(String(40), unique=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow, index=True)
+    endpoint = Column(String(40), nullable=True)
+    client = Column(String(64), nullable=True)
+    query = Column(Text, nullable=False)
+    scope_json = Column(JSON, nullable=True)
+    question_type = Column(String(20), nullable=True)
+    prompt_id = Column(String(40), nullable=True)
+    prompt_source = Column(String(20), nullable=True)
+    model = Column(String(120), nullable=True)
+    cache = Column(String(12), nullable=True)          # miss | exact | semantic | off
+    blocked = Column(Boolean, default=False)
+    insufficient = Column(Boolean, default=False)
+    guard_json = Column(JSON, nullable=True)
+    evidence_ids = Column(JSON, nullable=True)
+    citations_json = Column(JSON, nullable=True)
+    grounding_ratio = Column(Float, nullable=True)
+    unsupported_count = Column(Integer, nullable=True)
+    timings_json = Column(JSON, nullable=True)
+    total_seconds = Column(Float, nullable=True)
+    prompt_tokens = Column(Integer, nullable=True)
+    answer_tokens = Column(Integer, nullable=True)
+    error = Column(Text, nullable=True)
+    feedback = Column(Integer, nullable=True)          # -1, 0 or 1
+    feedback_comment = Column(Text, nullable=True)
+
+
+class EvaluationRecord(Base):
+    """Background answer evaluations (previously an in-memory dict)."""
+
+    __tablename__ = "evaluations"
+    id = Column(Integer, primary_key=True)
+    evaluation_id = Column(String(40), unique=True, nullable=False)
+    request_id = Column(String(40), nullable=True)
+    status = Column(String(20), nullable=False)
+    result_json = Column(JSON, nullable=True)
+    error = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class AnswerCache(Base):
+    """Cached answers. A row is valid only for the index version it was made with."""
+
+    __tablename__ = "answer_cache"
+    id = Column(Integer, primary_key=True)
+    cache_key = Column(String(64), unique=True, nullable=False)
+    query_norm = Column(Text, nullable=False)
+    scope_key = Column(String(64), nullable=False, index=True)
+    index_version = Column(String(64), nullable=False, index=True)
+    prompt_id = Column(String(40), nullable=True)
+    model = Column(String(120), nullable=True)
+    guard_key = Column(String(32), nullable=True)
+    identifiers_json = Column(JSON, nullable=True)
+    embedding = Column(LargeBinary, nullable=True)     # float32 query vector
+    response_json = Column(JSON, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+    hits = Column(Integer, default=0)
+    last_hit_at = Column(DateTime(timezone=True), nullable=True)
 
 
 # Columns added to `chunks` after the original schema. create_all() does not

@@ -15,6 +15,28 @@ passes the selected figure images to a multimodal model.
   <img src="docs/architecture.jpg" width="900">
 </p>
 
+## Enterprise additions (Verifiable StructRAG)
+
+The live API adds the following on top of the research pipeline. Everything is local and free.
+
+- **Guardrails:**
+  - prompt-injection blocking,
+  - hidden-instruction scanning of documents,
+  - prompt hardening,
+  - a sentence-level grounding check against the cited evidence,
+  - personal-data redaction,
+  - API keys and rate limits.
+- **Cache:** an exact and a semantic answer cache, plus a retrieval cache.
+- **Prompt optimisation:** a prompt for each question type, chosen automatically on the
+  development split (`optimize-prompts`).
+- **Claim-level evaluation:** deterministic scores, plus a quality gate.
+- **Monitoring:** a query log, user feedback, a metrics API, and **Monitoring** and **Prompts**
+  pages in the web app.
+- **More formats:** DOCX, PPTX, XLSX, CSV, HTML, Markdown and TXT, in addition to PDF.
+
+See [docs/VERIFIABLE_STRUCTRAG.md](docs/VERIFIABLE_STRUCTRAG.md) for the requirement
+traceability table, settings and commands.
+
 ## Results (MMLongBench-Doc, held-out test split, 109 questions)
 
 The selection weights were fixed before any run; only the gain threshold and the stopping rule were chosen on a
@@ -156,7 +178,7 @@ Set `TEST_DATABASE_URL` to use another test database; the suite refuses database
 | `backend/config.py` | NEW | `.env` configuration, logging |
 | `backend/models.py` | MODIFY | `documents`, `chunks` (+document_id, section, search_text), `relationships`, `ingestion_runs`; additive migration |
 | `backend/element_types.py` | NEW | element / relationship type names |
-| `backend/ingestion.py` | MODIFY | hashing, dedup, safe uploads, OCR plan with fallback, batching + missing-page recovery (kept), structured element builder |
+| `backend/ingestion.py` | MODIFY | hashing, dedup, safe uploads, OCR plan with fallback, small page groups with a check for missing pages, safe reindexing, structured element builder |
 | `backend/serializers.py` | MODIFY | table grid/markdown/rows, picture OCR + description with per-image failure isolation |
 | `backend/vision_model.py` | MODIFY | Florence-2, now lazily loaded once |
 | `backend/structural.py` | NEW | heading hierarchy, cross-references, relationships |
@@ -177,6 +199,10 @@ Set `TEST_DATABASE_URL` to use another test database; the suite refuses database
 `DATABASE_URL`, `EMBEDDING_MODEL`, `RERANKER_MODEL`, `GENERATION_MODEL`, `JUDGE_MODEL`, `FAISS_INDEX_PATH`,
 `MAPPING_PATH`, `UPLOAD_DIR`, plus retrieval/budget knobs (`RERANK_MIN_SCORE`, `MAX_EVIDENCE_ITEMS`,
 `MAX_CONTEXT_CHARS`, `MAX_IMAGES`, `MAX_TABLES`, ...). See `.env.example`.
+
+`EVIDENCE_SELECTOR` picks the live app's evidence selector: `review3` (default) or `v2`. The published final
+result also used figure images and a hosted model; see
+[docs/VERIFIABLE_STRUCTRAG.md](docs/VERIFIABLE_STRUCTRAG.md#evidence-selector).
 
 Set `GENERATION_SUPPORTS_IMAGES=true` with a multimodal Ollama model (e.g. `qwen2.5vl`) to pass the retrieved
 figure images themselves to the LLM; otherwise figures are represented by caption, vision description and OCR.

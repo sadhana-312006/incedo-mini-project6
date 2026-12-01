@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
 import { api } from "./api";
-import { ChartIcon, ChatIcon, LibraryIcon, PulseIcon } from "./components/Icons";
+import { ChartIcon, ChatIcon, GaugeIcon, LibraryIcon, PromptIcon, PulseIcon } from "./components/Icons";
 import AskPage from "./pages/AskPage";
 import EvaluationPage from "./pages/EvaluationPage";
 import LibraryPage from "./pages/LibraryPage";
+import MonitoringPage from "./pages/MonitoringPage";
+import PromptsPage from "./pages/PromptsPage";
 import SystemPage from "./pages/SystemPage";
 
 const LINKS = [
   { to: "/", label: "Ask", icon: ChatIcon, end: true },
   { to: "/library", label: "Library", icon: LibraryIcon },
   { to: "/evaluation", label: "Evaluation", icon: ChartIcon },
+  { to: "/monitoring", label: "Monitoring", icon: GaugeIcon },
+  { to: "/prompts", label: "Prompts", icon: PromptIcon },
   { to: "/system", label: "System", icon: PulseIcon },
 ];
 
@@ -60,6 +64,8 @@ export default function App() {
           <Route path="/" element={<AskPage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/evaluation" element={<EvaluationPage />} />
+          <Route path="/monitoring" element={<MonitoringPage />} />
+          <Route path="/prompts" element={<PromptsPage />} />
           <Route path="/system" element={<SystemPage status={status} />} />
         </Routes>
       </main>

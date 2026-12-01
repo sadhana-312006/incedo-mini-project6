@@ -1,37 +1,38 @@
 import os
 from pathlib import Path
 from uuid import uuid4
-from typing import Any
 
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException, BackgroundTasks
+from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
-from backend import config
-from backend.ingestion import ingest_document, persist_upload, project_relative
-from backend.retrieval import RetrievalError, list_documents, search_documents
-from backend.rag import answer_question
-from backend.evaluator import evaluate_rag
-from backend import vector_store
+from backend import config, observability, vector_store
+from backend.ingestion import ingest_document, persist_upload, project_relative, supported_upload
 from backend.models import SessionLocal
-
+from backend.retrieval import search_documents
+from backend.security import SecurityMiddleware, check_upload_size
 
 PROJECT_ROOT = config.PROJECT_ROOT
 UPLOAD_DIR = config.UPLOAD_DIR
 
 
-app = FastAPI(title="StructRAG")
+app = FastAPI(title="StructRAG", description="Structure-aware, verifiable document question answering.")
 
+# Order matters: the middleware added last runs first. CORS must wrap the
+# security middleware so that 401/429 responses still carry CORS headers.
+app.add_middleware(SecurityMiddleware)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=config.CORS_ORIGINS or ["http://localhost:5173"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+from backend.api_ops import router as ops_router  # noqa: E402
 from backend.api_ui import router as ui_router, start_warmup  # noqa: E402
 
 app.include_router(ui_router)
+app.include_router(ops_router)
 
 
 @app.on_event("startup")
@@ -40,7 +41,7 @@ def _warm_models():
     # question is not slowed by model loading (disable with WARMUP=false).
     if os.getenv("WARMUP", "true").lower() != "false":
         start_warmup()
-evaluation_store: dict[str, dict[str, Any]] = {}
+
 
 def resolve_project_path(path_value: str) -> Path:
     """
@@ -75,7 +76,11 @@ async def ingest(
     file: UploadFile = File(...),
     ocr_mode: str = Form("Auto Detect"),
 ):
-    pdf_path = persist_upload(await file.read(), file.filename)
+    if not supported_upload(file.filename):
+        raise HTTPException(status_code=400, detail="Unsupported file type.")
+    data = await file.read()
+    check_upload_size(data)
+    pdf_path = persist_upload(data, file.filename)
     result = ingest_document(str(pdf_path), ocr_mode=ocr_mode)
 
     if result["status"] == "failed":
@@ -104,90 +109,83 @@ def health():
     finally:
         session.close()
 
+
 def run_evaluation(
     evaluation_id: str,
     question: str,
-    retrieved_context: str,
+    evidence: list,
     generated_answer: str,
+    request_id: str = None,
 ):
     """
-    Runs the evaluator after the answer has already been returned
-    to the frontend.
+    Runs the claim-level evaluator after the answer has already been returned
+    to the frontend. The result is stored in PostgreSQL.
     """
+    from backend.evaluator import evaluate_answer
 
     try:
-        evaluation = evaluate_rag(
-            question=question,
-            retrieved_context=retrieved_context,
-            generated_answer=generated_answer,
-        )
-
-        evaluation_store[evaluation_id] = {
-            "status": "completed",
-            "evaluation": evaluation,
-        }
-
+        evaluation = evaluate_answer(question, evidence, generated_answer)
+        observability.save_evaluation(evaluation_id, "completed", result=evaluation, request_id=request_id)
     except Exception as error:
-        evaluation_store[evaluation_id] = {
-            "status": "failed",
-            "error": str(error),
-        }
+        observability.save_evaluation(evaluation_id, "failed", error=str(error), request_id=request_id)
+
 
 @app.post("/retrieve")
 async def retrieve(
     body: dict,
     background_tasks: BackgroundTasks,
+    request: Request,
 ):
+    from backend.pipeline import answer as run_pipeline
+
     query = body["query"]
     mode = body.get("mode", "all")
     documents = body.get("documents", [])
 
-    try:
-        result = answer_question(
-            query,
-            source_files=documents if mode == "specific" else None,
-        )
-    except RetrievalError as error:
-        raise HTTPException(status_code=503, detail=str(error))
-
-    # Create an ID for this evaluation task
-    evaluation_id = str(uuid4())
-
-    # Store the initial evaluation status
-    evaluation_store[evaluation_id] = {
-        "status": "pending",
-    }
-
-    # The judge sees exactly the evidence the generator saw.
-    background_tasks.add_task(
-        run_evaluation,
-        evaluation_id,
+    result = run_pipeline(
         query,
-        result["context"],
-        result["answer"],
+        source_files=documents if mode == "specific" else None,
+        endpoint="retrieve",
+        client=getattr(request.state, "client", None),
     )
+    if result.get("error") and not result.get("answer"):
+        raise HTTPException(status_code=503, detail=result["error"])
 
-    # Return immediately after answer generation
+    evaluation_id = None
+    if not result["blocked"]:
+        evaluation_id = str(uuid4())
+        observability.save_evaluation(evaluation_id, "pending", request_id=result.get("request_id"))
+        # The evaluator sees exactly the evidence the generator saw.
+        evidence = [{"number": e["number"], "retrieved_content": e["content"]} for e in result["evidence"]]
+        background_tasks.add_task(run_evaluation, evaluation_id, query, evidence, result["answer"],
+                                  result.get("request_id"))
+
     return {
+        "request_id": result.get("request_id"),
         "answer": result["answer"],
-        "citations": result["citations"],
-        "insufficient_evidence": result["insufficient_evidence"],
-        "diagnostics": result["diagnostics"],
+        "citations": result.get("citations", []),
+        "insufficient_evidence": result.get("insufficient_evidence"),
+        "blocked": result["blocked"],
+        "guard": result.get("guard"),
+        "grounding": result.get("grounding"),
+        "prompt": result.get("prompt"),
+        "cache": result.get("cache"),
+        "diagnostics": {"timings": result.get("timings", {}), "pipeline": result.get("pipeline")},
         "evaluation_id": evaluation_id,
-        "evaluation_status": "pending",
+        "evaluation_status": "pending" if evaluation_id else None,
         "chunks": [
             {
                 "number": item["number"],
                 "chunk": {
-                    "chunk_id": item["chunk"].chunk_id,
-                    "document_id": item["chunk"].document_id,
-                    "source_file": item["chunk"].source_file,
-                    "page_number": item["chunk"].page_number,
-                    "chunk_type": item["chunk"].chunk_type,
-                    "image_path": item["chunk"].image_path,
-                    "metadata_json": item["chunk"].metadata_json,
+                    "chunk_id": item["chunk"]["chunk_id"],
+                    "document_id": item["chunk"]["document_id"],
+                    "source_file": item["chunk"]["source_file"],
+                    "page_number": item["chunk"]["page_number"],
+                    "chunk_type": item["chunk"]["chunk_type"],
+                    "image_path": item["chunk"]["image_path"],
+                    "metadata_json": item["chunk"]["metadata"],
                 },
-                "retrieved_content": item["retrieved_content"],
+                "retrieved_content": item["content"],
                 "score": item["score"],
                 "retrieval_sources": item["retrieval_sources"],
                 "relation": item["relation"],
@@ -196,9 +194,10 @@ async def retrieve(
         ],
     }
 
+
 @app.get("/evaluation/{evaluation_id}")
 def get_evaluation(evaluation_id: str):
-    result = evaluation_store.get(evaluation_id)
+    result = observability.load_evaluation(evaluation_id)
 
     if result is None:
         raise HTTPException(
@@ -207,6 +206,7 @@ def get_evaluation(evaluation_id: str):
         )
 
     return result
+
 
 @app.get("/image")
 def get_image(path: str):
@@ -239,7 +239,7 @@ def get_pdf(path: str):
     if not pdf_path.exists():
         raise HTTPException(
             status_code=404,
-            detail=f"PDF not found: {pdf_path}",
+            detail="PDF not found.",
         )
 
     if pdf_path.suffix.lower() != ".pdf":

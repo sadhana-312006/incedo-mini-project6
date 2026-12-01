@@ -1,4 +1,4 @@
-﻿"""Central configuration for StructRAG.
+"""Central configuration for StructRAG.
 
 All settings are read from environment variables, with `.env` at the project
 root loaded first. Variables already present in the process environment take
@@ -105,14 +105,18 @@ VISION_MODEL = _str("VISION_MODEL", "microsoft/Florence-2-base")
 ENABLE_IMAGE_DESCRIPTION = _bool("ENABLE_IMAGE_DESCRIPTION", True)
 
 # --- Ingestion ---------------------------------------------------------------
-BATCH_PAGE_THRESHOLD = _int("BATCH_PAGE_THRESHOLD", 100)
-BATCH_SIZE_PAGES = _int("BATCH_SIZE_PAGES", 25)
+# PDF pages read in one go. Docling can run out of memory (std::bad_alloc) after about
+# 20 pages and skip the rest, so keep this small.
+BATCH_SIZE_PAGES = _int("BATCH_SIZE_PAGES", 4)
 MAX_CHUNK_CHARS = _int("MAX_CHUNK_CHARS", 1500)
 # SAME_PAGE / SAME_SECTION edges are only stored between elements at most this
 # many positions apart, to keep the edge count linear in document size.
 RELATION_WINDOW = _int("RELATION_WINDOW", 8)
 MIN_IMAGE_SIDE_PX = _int("MIN_IMAGE_SIDE_PX", 32)
 TABLE_ROW_CHUNKS = _bool("TABLE_ROW_CHUNKS", True)
+# Docling's layout/table models are kept in this plain folder (downloaded on first use).
+# The variable deliberately does not start with DOCLING_, which Docling reads itself.
+DOCLING_MODELS_DIR = _path("STRUCTRAG_DOCLING_MODELS", str(Path.home() / ".cache" / "docling" / "models"))
 
 # --- Retrieval ---------------------------------------------------------------
 DENSE_CANDIDATES = _int("DENSE_CANDIDATES", 30)
@@ -128,6 +132,10 @@ EXPANSION_TOP_N = _int("EXPANSION_TOP_N", 3)
 EXPANSION_MAX_PER_ITEM = _int("EXPANSION_MAX_PER_ITEM", 3)
 EXPANSION_PENALTY = _float("EXPANSION_PENALTY", 1.5)
 
+# Evidence selector of the live application: "review3" (8-term marginal gain, smaller
+# evidence sets) or "v2" (rule-based). Benchmarks define their own settings.
+EVIDENCE_SELECTOR = _str("EVIDENCE_SELECTOR", "review3").lower()
+
 # --- Context budget ----------------------------------------------------------
 MAX_EVIDENCE_ITEMS = _int("MAX_EVIDENCE_ITEMS", 5)
 MIN_EVIDENCE_ITEMS = _int("MIN_EVIDENCE_ITEMS", 3)
@@ -138,6 +146,70 @@ MAX_TABLE_CHARS = _int("MAX_TABLE_CHARS", 5000)
 REDUNDANCY_THRESHOLD = _float("REDUNDANCY_THRESHOLD", 0.8)
 
 LOG_LEVEL = _str("LOG_LEVEL", "INFO")
+
+
+def _optional(name, default):
+    """A model name that can be switched off with "none", "off" or "false"."""
+    value = _str(name, default)
+    return "" if value.lower() in {"none", "off", "false"} else value
+
+
+def _list(name, default=""):
+    return [part.strip() for part in _str(name, default).split(",") if part.strip()]
+
+
+# --- API security --------------------------------------------------------------
+# Comma-separated keys. Empty = authentication off (local development).
+API_KEYS = _list("API_KEYS")
+CORS_ORIGINS = _list("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+RATE_LIMIT_PER_MINUTE = _int("RATE_LIMIT_PER_MINUTE", 120)       # all endpoints, per client
+ASK_RATE_LIMIT_PER_MINUTE = _int("ASK_RATE_LIMIT_PER_MINUTE", 20)  # question endpoints, per client
+MAX_UPLOAD_MB = _int("MAX_UPLOAD_MB", 100)
+MAX_QUERY_CHARS = _int("MAX_QUERY_CHARS", 2000)
+
+# --- Guardrails ----------------------------------------------------------------
+GUARDRAILS_ENABLED = _bool("GUARDRAILS_ENABLED", True)
+# Prompt-injection classifier (Hugging Face, runs locally). "none" = keyword rules only.
+GUARD_INJECTION_MODEL = _optional("GUARD_INJECTION_MODEL", "protectai/deberta-v3-base-prompt-injection-v2")
+GUARD_INJECTION_THRESHOLD = _float("GUARD_INJECTION_THRESHOLD", 0.9)
+# Optional harmful-content check through Ollama, e.g. "llama-guard3:1b". Empty = off.
+GUARD_SAFETY_MODEL = _optional("GUARD_SAFETY_MODEL", "")
+# PII handling in answers: "redact", "flag" or "off". Questions are always redacted in logs.
+GUARD_PII_OUTPUT = _str("GUARD_PII_OUTPUT", "redact").lower()
+# "regex" (no extra install) or "presidio" (pip install presidio-analyzer + a spaCy model).
+GUARD_PII_ENGINE = _str("GUARD_PII_ENGINE", "regex").lower()
+# Scan document elements for hidden instructions at ingestion time. Documents use a
+# stricter threshold than questions: technical text is full of imperatives
+# ("do not remove the cover"), and a flagged element is kept out of every prompt.
+SCAN_DOCUMENTS = _bool("SCAN_DOCUMENTS", True)
+GUARD_DOCUMENT_THRESHOLD = _float("GUARD_DOCUMENT_THRESHOLD", 0.98)
+# Sentence-level grounding check (NLI cross-encoder, runs locally).
+GROUNDING_MODEL = _optional("GROUNDING_MODEL", "cross-encoder/nli-deberta-v3-small")
+GROUNDING_MODE = _str("GROUNDING_MODE", "flag").lower()        # "flag", "strict" or "off"
+GROUNDING_THRESHOLD = _float("GROUNDING_THRESHOLD", 0.5)       # entailment probability
+GROUNDING_MIN_SUPPORTED = _float("GROUNDING_MIN_SUPPORTED", 0.5)  # strict mode: below -> partial/refuse
+
+# --- Answer cache --------------------------------------------------------------
+CACHE_ENABLED = _bool("CACHE_ENABLED", True)
+SEMANTIC_CACHE = _bool("SEMANTIC_CACHE", True)
+SEMANTIC_CACHE_THRESHOLD = _float("SEMANTIC_CACHE_THRESHOLD", 0.95)
+CACHE_TTL_HOURS = _float("CACHE_TTL_HOURS", 168)
+RETRIEVAL_CACHE_SIZE = _int("RETRIEVAL_CACHE_SIZE", 256)
+
+# --- Prompts -------------------------------------------------------------------
+# Live answers use the prompt chosen by `python -m backend.experiments optimize-prompts`
+# (per question type) when this is on and a selection exists; otherwise PROMPT_VERSION.
+PROMPT_ROUTING = _bool("PROMPT_ROUTING", True)
+PROMPT_SELECTION_PATH = _path("PROMPT_SELECTION_PATH", "data/prompts/selection.json")
+
+# Show users the exact prompt sent to the answer model ("Prompt sent" tab). It contains
+# the instructions, the question and the evidence; turn it off to keep them internal.
+SHOW_SENT_PROMPT = _bool("SHOW_SENT_PROMPT", True)
+
+# --- Evaluation ----------------------------------------------------------------
+# The live evaluator is deterministic (NLI + reranker). Set true to add one yes/no
+# completeness check by the local judge model (temperature 0).
+EVAL_LLM_COMPLETENESS = _bool("EVAL_LLM_COMPLETENESS", False)
 
 
 def get_logger(name="structrag"):

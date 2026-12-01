@@ -6,7 +6,10 @@ import {
 import { api, fmt, urls } from "../api";
 import { CloseIcon } from "../components/Icons";
 
+// Comparisons, ablations and charts were computed against REF (the v2 selector).
+// The cards and highlighted rows show HEADLINE, the app's default selector, when the run has it.
 const REF = "StructRAG";
+const HEADLINE = "StructRAG_review3";
 const COLORS = { baseline: "#c44e52", structrag: "#2f8f5b", ablation: "#7a6bb3" };
 const v = (entry, section, metric) => entry?.[section]?.[metric]?.mean ?? null;
 
@@ -28,7 +31,8 @@ function MetricCard({ label, value, reference, digits = 3, lowerIsBetter, hint }
 
 function Overview({ summary }) {
   const systems = summary.systems;
-  const ref = systems[REF];
+  const shown = systems[HEADLINE] ? HEADLINE : REF;
+  const ref = systems[shown];
   const baselines = Object.entries(systems).filter(([, e]) => e.group === "baseline");
   const best = (section, metric, lower) => {
     const values = baselines.map(([, e]) => v(e, section, metric)).filter((x) => x !== null);
@@ -39,8 +43,14 @@ function Overview({ summary }) {
   const hasAnswers = main.some(([, e]) => e.answers);
   return (
     <div className="stack">
+      <div className="caption">
+        {shown === HEADLINE
+          ? <>The cards and highlighted rows show <strong>{HEADLINE}</strong> (Review 3), the app's default evidence selector.
+            {systems[REF] && <> Elsewhere, <strong>{REF}</strong> means the v2 selector. The main comparisons, ablations and highlighted chart bars use it as the reference.</>}</>
+          : <>The cards show <strong>{REF}</strong>. This run doesn't include {HEADLINE} (Review 3), the app's default evidence selector.</>}
+      </div>
       <div className="metric-cards">
-        <MetricCard label="Recall@5 (StructRAG)" value={v(ref, "retrieval", "recall@5")} reference={best("retrieval", "recall@5")}
+        <MetricCard label="Recall@5" value={v(ref, "retrieval", "recall@5")} reference={best("retrieval", "recall@5")}
                     hint="Share of gold evidence pages found in the top 5 results" />
         <MetricCard label="nDCG@5" value={v(ref, "retrieval", "ndcg@5")} reference={best("retrieval", "ndcg@5")} />
         <MetricCard label="Context recall" value={v(ref, "context", "context_recall")} reference={best("context", "context_recall")}
@@ -61,7 +71,7 @@ function Overview({ summary }) {
               <th className="num">Recall / 1k tok</th><th className="num">Retrieval s</th></tr></thead>
             <tbody>
               {Object.entries(systems).map(([name, e]) => (
-                <tr key={name} className={name === REF ? "highlight" : ""}>
+                <tr key={name} className={name === shown ? "highlight" : ""}>
                   <td title={e.description}><strong>{name}</strong></td><td className="small muted">{e.group}</td>
                   {["recall@1", "recall@5", "recall@10", "mrr@5", "ndcg@5"].map((m) => <td key={m} className="num">{fmt(v(e, "retrieval", m))}</td>)}
                   <td className="num">{fmt(v(e, "context", "context_recall"))}</td>
@@ -91,7 +101,7 @@ function Overview({ summary }) {
                 <th className="num">Completeness</th><th className="num">Generation s</th></tr></thead>
               <tbody>
                 {Object.entries(systems).filter(([, e]) => e.answers).map(([name, e]) => (
-                  <tr key={name} className={name === REF ? "highlight" : ""}>
+                  <tr key={name} className={name === shown ? "highlight" : ""}>
                     <td><strong>{name}</strong></td>
                     <td className="num">{fmt(v(e, "answers", "accuracy"))}</td>
                     <td className="small muted">{e.answers.accuracy.ci_low !== undefined && e.answers.accuracy.ci_low !== null
@@ -386,6 +396,13 @@ function Provenance({ data }) {
   );
 }
 
+// Open the report with the most questions (the newest if tied), so a small trial
+// run is never shown first.
+function defaultRun(runs) {
+  return runs.filter((r) => r.has_report).sort((a, b) =>
+    (b.questions || 0) - (a.questions || 0) || (b.generated_at || "").localeCompare(a.generated_at || ""))[0];
+}
+
 export default function EvaluationPage() {
   const [runs, setRuns] = useState(null);
   const [name, setName] = useState(null);
@@ -396,7 +413,7 @@ export default function EvaluationPage() {
   useEffect(() => {
     api.runs().then((d) => {
       setRuns(d.runs);
-      const first = d.runs.find((r) => r.has_report);
+      const first = defaultRun(d.runs);
       if (first) setName(first.name);
     }).catch((e) => setError(e.message));
   }, []);

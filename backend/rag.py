@@ -5,6 +5,7 @@ import time
 from backend import config
 from backend.llm import format_evidence, generate_grounded_answer
 from backend.retrieval import retrieve
+from backend.retrieval_settings import RetrievalSettings
 
 logger = config.get_logger("structrag.rag")
 
@@ -12,7 +13,7 @@ logger = config.get_logger("structrag.rag")
 def answer_question(query, source_files=None, document_ids=None, max_items=None, settings=None):
     start = time.time()
     retrieval = retrieve(query, source_files=source_files, document_ids=document_ids, max_items=max_items,
-                         settings=settings)
+                         settings=settings or RetrievalSettings.live())
     evidence = retrieval["evidence"]
     generation = generate_grounded_answer(query, evidence)
     diagnostics = retrieval["diagnostics"]

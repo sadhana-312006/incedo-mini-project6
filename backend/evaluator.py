@@ -200,3 +200,107 @@ Return JSON in exactly this structure:
             "error": "Evaluator execution failed",
             "details": str(error),
         }
+
+# --- Deterministic claim-level evaluation ------------------------------------------------
+#
+# Replaces the single 0-5 LLM verdict for live answers. Every score below is
+# computed by local classifiers or fixed rules, so the same answer and evidence
+# always get the same scores:
+#   faithfulness          share of claims supported by ANY evidence block (NLI)
+#   citation_correctness  share of cited claims supported by the blocks they cite (NLI)
+#   citation_coverage     share of claims that carry a citation
+#   context_relevance     best question-evidence relevance (cross-encoder, sigmoid)
+#   answer_relevance      question-answer relevance (cross-encoder, sigmoid)
+#   completeness          optional yes/no check by the local judge model at
+#                         temperature 0 (EVAL_LLM_COMPLETENESS=true), else None
+#   overall               fixed weighted mean of the available scores
+
+OVERALL_WEIGHTS = {"faithfulness": 0.35, "citation_correctness": 0.25, "answer_relevance": 0.15,
+                   "context_relevance": 0.15, "citation_coverage": 0.10}
+
+
+def _sigmoid(value):
+    import math
+
+    return 1.0 / (1.0 + math.exp(-float(value)))
+
+
+def relevance(question, texts):
+    """Cross-encoder relevance of each text to the question, mapped to 0..1."""
+    if not texts:
+        return []
+    from backend.embeddings import get_reranker
+
+    scores = get_reranker().predict([[question, t[:2000]] for t in texts], show_progress_bar=False)
+    return [_sigmoid(s) for s in scores]
+
+
+def _completeness_check(question, answer):
+    prompt = ("Question: " + question + "\n\nAnswer: " + answer + "\n\nDoes the answer address every part of the "
+              "question? Reply with exactly one word: yes or no.")
+    response = chat_with_retry(model=EVALUATOR_MODEL, messages=[{"role": "user", "content": prompt}],
+                               options={"temperature": 0, "num_predict": 3})
+    text = response["message"]["content"].strip().lower()
+    return 1.0 if text.startswith("yes") else 0.0 if text.startswith("no") else None
+
+
+def overall_score(scores, weights=None):
+    weights = weights or OVERALL_WEIGHTS
+    used = {k: w for k, w in weights.items() if scores.get(k) is not None}
+    if not used:
+        return None
+    return round(sum(scores[k] * w for k, w in used.items()) / sum(used.values()), 4)
+
+
+def evaluate_answer(question, evidence, answer, relevance_fn=None, support_fn=None):
+    """Claim-level evaluation. `evidence` items need "number" and
+    "retrieved_content". `relevance_fn(question, texts)` and
+    `support_fn(pairs)` can be injected (tests); defaults are the local models."""
+    from backend import guardrails
+
+    relevance_fn = relevance_fn or relevance
+    if support_fn is not None:
+        original = guardrails.support_scores
+        guardrails.support_scores = lambda pairs: (support_fn(pairs), "injected")
+    try:
+        cited_report = guardrails.check_grounding(answer, evidence)
+        # Faithfulness: the same claims checked against all evidence, citations ignored.
+        plain = [{"number": 1, "retrieved_content": "\n\n".join(e.get("retrieved_content") or "" for e in evidence)}]
+        uncited_answer = guardrails._MARKER.sub("", answer)
+        all_report = guardrails.check_grounding(uncited_answer, plain) if evidence else None
+    finally:
+        if support_fn is not None:
+            guardrails.support_scores = original
+
+    claims = [s for s in cited_report["sentences"] if s.get("status") != "skipped"]
+    cited = [s for s in claims if not s["status"].startswith("uncited_")]
+    scores = {
+        "faithfulness": None if not all_report or not all_report["checked"] else
+        round(all_report["supported"] / all_report["checked"], 4),
+        "citation_correctness": None if not cited else
+        round(sum(1 for s in cited if s["status"] == "supported") / len(cited), 4),
+        "citation_coverage": None if not claims else round(len(cited) / len(claims), 4),
+        "context_relevance": None,
+        "answer_relevance": None,
+        "completeness": None,
+    }
+    texts = [e.get("retrieved_content") or "" for e in evidence]
+    if texts:
+        scores["context_relevance"] = round(max(relevance_fn(question, texts)), 4)
+    if answer.strip():
+        scores["answer_relevance"] = round(relevance_fn(question, [answer])[0], 4)
+    if config.EVAL_LLM_COMPLETENESS and answer.strip():
+        try:
+            scores["completeness"] = _completeness_check(question, answer)
+        except Exception as error:
+            scores["completeness_error"] = str(error)
+    return {
+        "method": "claims-v1",
+        "scores": scores,
+        "overall": overall_score(scores),
+        "claims": [{"text": s["text"], "status": s["status"], "score": s.get("score")} for s in claims],
+        "unsupported_claims": [s["text"] for s in claims if s["status"].endswith("unsupported")],
+        "possible_claims": [s["text"] for s in claims if s["status"].endswith("possible")],
+        "miscited_claims": [s["text"] for s in claims if s["status"] == "miscited"],
+        "grounding_method": cited_report["method"],
+    }

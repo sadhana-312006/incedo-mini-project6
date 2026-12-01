@@ -34,6 +34,19 @@ export default function PdfPane({ target }) {
   }, []);
 
   if (!target) return <div className="panel-body muted">Choose a source or evidence item to open its page.</div>;
+  if (target.format && target.format !== "pdf") {
+    return (
+      <div className="panel-body stack">
+        <div className="notice info">
+          {target.filename} is a {target.format.toUpperCase()} file. Page preview with highlighting is available for
+          PDFs only; the evidence tab shows the exact cited content.
+        </div>
+        <a className="btn" style={{ alignSelf: "flex-start" }} href={urls.pdf(target.documentId)} target="_blank" rel="noreferrer">
+          Download {target.filename}
+        </a>
+      </div>
+    );
+  }
 
   const bbox = target.bbox && page === target.page ? target.bbox : null;
   const scale = bbox ? width / bbox.page_width : 1;

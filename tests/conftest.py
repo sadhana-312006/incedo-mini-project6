@@ -52,6 +52,17 @@ os.environ.update({
     "ENABLE_IMAGE_DESCRIPTION": os.environ.get("TEST_ENABLE_IMAGE_DESCRIPTION", "false"),
     "LOG_LEVEL": "WARNING",
     "WARMUP": "false",
+    # Guardrails run on rules and the lexical grounding fallback in tests (no model
+    # downloads); the cache is off so existing tests see fresh pipeline runs.
+    "GUARD_INJECTION_MODEL": "none",
+    "GROUNDING_MODEL": "none",
+    "GUARD_SAFETY_MODEL": "none",
+    "CACHE_ENABLED": "false",
+    "SCAN_DOCUMENTS": "true",
+    "API_KEYS": "",
+    "RATE_LIMIT_PER_MINUTE": "100000",
+    "ASK_RATE_LIMIT_PER_MINUTE": "100000",
+    "PROMPT_SELECTION_PATH": str(TMP / "data" / "prompts" / "selection.json"),
 })
 
 REAL_PDF = PROJECT_ROOT / "uploads" / "securegeocrypt (4).pdf"

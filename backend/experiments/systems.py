@@ -8,11 +8,11 @@ from dataclasses import dataclass, field
 
 from backend import config
 from backend import element_types as m
-from backend.retrieval_settings import V1_SETTINGS, RetrievalSettings
+from backend.retrieval_settings import REVIEW3_SETTINGS, V1_SETTINGS, RetrievalSettings
 
 BGE_RERANKER = str(config.PROJECT_ROOT / "data" / "models" / "bge-reranker-base")
 # F11 (V2_DEVELOPMENT.md): the Review 3 selector as chosen on the development split.
-REVIEW3 = dict(selection="marginal", gain_version="review3", gain_threshold=0.0, sufficiency_stop=False)
+REVIEW3 = REVIEW3_SETTINGS
 REVIEW3_WEIGHTS = RetrievalSettings().review3_weights
 
 

@@ -6,6 +6,9 @@
         --name mmlb_main --stages retrieval,answers,judge
   python -m backend.experiments --env .env.benchmark report   --dataset ... --name mmlb_main
   python -m backend.experiments systems                       # list baselines and ablations
+  python -m backend.experiments --bench optimize-prompts --dataset benchmarks/mmlongbench_dev6.json \\
+        --name prompt_opt_1                                    # prompt selection (see prompt_opt.py; dev split only)
+  python -m backend.experiments --env .env.benchmark evaluate-claims --dataset ... --name mmlb_main
 
 --env loads an environment file BEFORE any backend module is imported, so a
 benchmark can use its own database and FAISS index (see .env.benchmark.example).
@@ -24,7 +27,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m backend.experiments", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--env", help="environment file loaded before backend modules (overrides .env)")
+    parser.add_argument("--bench", action="store_true",
+                        help="use the separate benchmark database and index with the model settings of .env")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    fetch = sub.add_parser("fetch-documents", help="download only the PDFs a dataset uses (the dataset is not changed)")
+    fetch.add_argument("--dataset", required=True)
 
     prep = sub.add_parser("prepare-mmlongbench", help="download MMLongBench-Doc and select the subset")
     prep.add_argument("--out", default="benchmarks/mmlongbench_subset.json")
@@ -82,10 +90,31 @@ def main(argv=None):
     cal.add_argument("--gate", action="store_true", help="calibrate the v2 query-level gate instead of the v1 floor")
     cal.add_argument("--base", default="{}", help="JSON settings the gate is calibrated on top of")
 
+    opt = sub.add_parser("optimize-prompts", help="score candidate prompts on a development split and select the best")
+    opt.add_argument("--dataset", required=True, help="development split (never the test split)")
+    opt.add_argument("--name", required=True, help="run folder; use a new name when the model or settings change")
+    opt.add_argument("--candidates", default=None, help="comma list of prompt ids (default: v2, v3 and the typed prompts)")
+    opt.add_argument("--limit", type=int, help="first N questions only (smoke test; never changes the live selection)")
+    opt.add_argument("--max-answers", type=int, help="stop after this many new answers (resume with the same command)")
+    opt.add_argument("--select-only", action="store_true", help="only apply the rule to the stored answers")
+    opt.add_argument("--dry-run", action="store_true", help="do not write data/prompts/selection.json")
+
+    clm = sub.add_parser("evaluate-claims", help="claim-level (deterministic) evaluation of stored answers")
+    clm.add_argument("--dataset", required=True)
+    clm.add_argument("--name", required=True, help="run with retrieval and answers records")
+    clm.add_argument("--systems", default="StructRAG,B3_hybrid")
+    clm.add_argument("--limit", type=int)
+
     sub.add_parser("systems", help="list systems")
 
     args = parser.parse_args(argv)
+    if args.env and args.bench:
+        parser.error("use either --env or --bench")
     _stay_awake()
+    if args.bench and args.command != "fetch-documents":
+        from backend.experiments import benchenv
+
+        benchenv.activate()
     if args.env:
         from dotenv import load_dotenv
 
@@ -148,6 +177,8 @@ def cmd_ingest(args, _command):
         provenance.write_json(report_path, report)
         print(f"[ingest] {index}/{len(files)} {name}: {result['status']} in {result['wall_seconds']}s "
               f"{result.get('element_counts', '')} {result.get('error') or ''}", flush=True)
+        if result.get("failed_pages"):
+            print(f"[ingest] WARNING {name}: pages not read: {result['failed_pages']}", flush=True)
     done = [r for r in report["documents"].values() if r.get("status") == "ingested"]
     report["totals"] = {
         "documents": len(report["documents"]), "ingested": len(done),
@@ -253,7 +284,51 @@ def cmd_systems(_args, _command):
     return 0
 
 
-COMMANDS = {"prepare-mmlongbench": cmd_prepare, "ingest": cmd_ingest, "run": cmd_run, "report": cmd_report,
+def cmd_fetch_documents(args, _command):
+    from backend.experiments.mmlongbench import fetch_documents
+
+    return 0 if fetch_documents(args.dataset) else 1
+
+
+def cmd_optimize_prompts(args, command):
+    from backend import config
+    from backend.experiments.prompt_opt import DEFAULT_CANDIDATES, PromptOptimizer
+
+    if Path(args.dataset).stem == "mmlongbench_subset":
+        print("This is the test split. Prompts must be chosen on the development split "
+              "(benchmarks/mmlongbench_dev6.json).", flush=True)
+        return 2
+    candidates = ([c.strip() for c in args.candidates.split(",") if c.strip()] if args.candidates
+                  else DEFAULT_CANDIDATES)
+    optimizer = PromptOptimizer(config.DATA_DIR / "experiments" / args.name, args.dataset, candidates,
+                                limit=args.limit)
+    try:
+        left = 0 if args.select_only else optimizer.run(args.max_answers)
+        if left:
+            print(f"{left} answers left. Run the same command again to continue; no prompt was selected.", flush=True)
+            return 3
+        selection = optimizer.select(write=not args.dry_run, run_name=args.name)
+    except RuntimeError as error:
+        print(f"Stopped: {error}", flush=True)
+        return 1
+    print(f"Result: {selection['reason']}", flush=True)
+    print(f"General prompt: {selection['general']}; by type: {selection['by_type']}", flush=True)
+    print(f"Report: {optimizer.dir / 'report.md'}", flush=True)
+    return 0
+
+
+def cmd_evaluate_claims(args, command):
+    from backend import config
+    from backend.experiments.claims import evaluate_run
+
+    summary = evaluate_run(config.DATA_DIR / "experiments" / args.name, args.dataset,
+                           [s.strip() for s in args.systems.split(",") if s.strip()], limit=args.limit)
+    print(json.dumps(summary, indent=2), flush=True)
+    return 0
+
+
+COMMANDS = {"fetch-documents": cmd_fetch_documents, "optimize-prompts": cmd_optimize_prompts, "evaluate-claims": cmd_evaluate_claims,
+            "prepare-mmlongbench": cmd_prepare, "ingest": cmd_ingest, "run": cmd_run, "report": cmd_report,
             "calibrate": cmd_calibrate, "rescore": cmd_rescore, "recompute-context": cmd_recompute_context,
             "systems": cmd_systems}
 

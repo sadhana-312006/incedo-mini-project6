@@ -37,6 +37,9 @@ export default function EvidenceCard({ item, active, onShowInPdf, innerRef }) {
         <div style={{ minWidth: 0, flex: 1 }}>
           <div className="row wrap">
             <strong>{TYPE_LABELS[type] || type}</strong>
+            {item.scanner_review && (
+              <span className="tag warn" title="The safety scanner isn't sure about some text here. Read it before relying on it.">check this text</span>
+            )}
             <span className="muted small">{chunk.filename} · page {chunk.page_number}</span>
           </div>
           {chunk.section && <div className="breadcrumb">{chunk.section}</div>}

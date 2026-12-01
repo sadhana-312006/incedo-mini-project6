@@ -8,7 +8,7 @@
   python -m backend.manage list               list documents
   python -m backend.manage runs               recent ingestion runs
   python -m backend.manage remove DOC --yes   remove a document from PostgreSQL and FAISS
-  python -m backend.manage reindex DOC --yes  remove and re-ingest a document with the current pipeline
+  python -m backend.manage reindex DOC --yes  read a document again and replace the stored copy
 
 Nothing here runs automatically; destructive commands require --yes.
 """
@@ -200,15 +200,12 @@ def _find_document(session, key):
 
 
 def remove_document(document_id):
+    from backend.ingestion import delete_document_rows
+
     session = SessionLocal()
     try:
         with vector_store.write_lock():
-            chunk_ids = [row[0] for row in session.query(Chunk.chunk_id).filter(Chunk.document_id == document_id)]
-            session.query(Relationship).filter(
-                Relationship.source_element_id.in_(chunk_ids) | Relationship.target_element_id.in_(chunk_ids)
-            ).delete(synchronize_session=False)
-            session.query(Chunk).filter(Chunk.document_id == document_id).delete(synchronize_session=False)
-            session.query(Document).filter(Document.document_id == document_id).delete(synchronize_session=False)
+            chunk_ids = delete_document_rows(session, document_id)
             removed = vector_store.remove_chunk_ids(chunk_ids, session.commit)
         return len(chunk_ids), removed
     except Exception:
@@ -247,11 +244,12 @@ def cmd_reindex(args):
         print("Document or its source file not found.")
         return 1
     if not args.yes:
-        print(f"Would remove and re-ingest {document.filename}. Re-run with --yes to confirm.")
+        print(f"Would read {document.filename} again and replace the stored copy. Re-run with --yes to confirm.")
         return 1
-    remove_document(document.document_id)
-    result = ingest_document(document.file_path, ocr_mode=args.ocr_mode)
+    result = ingest_document(document.file_path, ocr_mode=args.ocr_mode, replace_document_id=document.document_id)
     print(json.dumps({k: v for k, v in result.items() if k != "warnings"}, indent=2, default=str))
+    if result.get("failed_pages"):
+        print(f"WARNING: pages that could not be read: {result['failed_pages']}")
     return 0 if result["status"] == "ingested" else 1
 
 
