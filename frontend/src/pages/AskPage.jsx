@@ -8,10 +8,10 @@ import PromptPane from "../components/PromptPane";
 import { CloseIcon, SendIcon } from "../components/Icons";
 
 const SUGGESTIONS = [
-  { q: "What is the encryption time of RSA for a 256 KB file?", hint: "reads a table" },
-  { q: "Explain the system architecture shown in the diagram.", hint: "uses a figure" },
-  { q: "Which NIST curve is used, P-256?", hint: "exact technical term" },
-  { q: "How can a user recover access after the time window expires?", hint: "text + structure" },
+  { q: "How much food output did the National Water Policy 1987 aim for by 2000?", hint: "exact number" },
+  { q: "What does Figure 3 show about the basic principles of water policies in India?", hint: "uses a figure" },
+  { q: "What are the principles of National Water Policy 2012?", hint: "PDF + slides together" },
+  { q: "What is shown in the flowchart on page 44?", hint: "finds a page by number" },
 ];
 
 let nextId = 1;
